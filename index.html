@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>FRAME — AI Aesthetic Camera</title>
+  <style>
+    :root {
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-2: #1E1E24;
+      --text: #F5F5F7;
+      --muted: #9B9BA6;
+      --accent: #F5C842;
+      --ok: #3AD29F;
+      --danger: #FF5C5C;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .hidden { display: none !important; }
+    button {
+      touch-action: manipulation; cursor: pointer; border: none; color: inherit;
+      background: var(--surface-2); font: inherit;
+    }
+    #app { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; }
+
+    /* Top bar */
+    #top-bar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(to bottom, rgba(10,10,12,0.78), rgba(10,10,12,0));
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.14em; font-size: 13px; }
+    .mode-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 7px; border-radius: 999px;
+      background: rgba(245,200,66,0.18); color: var(--accent); border: 1px solid rgba(245,200,66,0.45);
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(20,20,24,0.75); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .chip.active { background: var(--accent); color: #0A0A0C; border-color: var(--accent); }
+
+    /* Stage */
+    #stage { position: relative; flex: 1; width: 100%; height: 100%; overflow: hidden; background: #000; }
+    #video, #demo-canvas, #overlay-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    #overlay-canvas { z-index: 10; touch-action: none; }
+
+    /* Coaching pill */
+    #coach-pill {
+      position: absolute; top: calc(56px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 18;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(14,14,18,0.84); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); white-space: nowrap;
+    }
+    #coach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    #coach-pill.locked { border-color: var(--ok); }
+    #coach-pill.locked #coach-dot { background: var(--ok); }
+
+    /* Bottom controls */
+    #bottom-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+      padding: 12px calc(16px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      background: linear-gradient(to top, rgba(10,10,12,0.9), rgba(10,10,12,0));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .shutter-row { display: flex; align-items: center; justify-content: space-around; padding-top: 4px; }
+    #shutter-btn {
+      width: 68px; height: 68px; border-radius: 50%; background: #fff;
+      border: 4px solid rgba(255,255,255,0.35); box-shadow: 0 0 0 2px #0A0A0C inset;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+    #shutter-btn.locked { box-shadow: 0 0 0 2px #0A0A0C inset, 0 0 22px rgba(245,200,66,0.85); }
+    #shutter-btn:active { transform: scale(0.92); }
+    .side-btn {
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      background: rgba(20,20,24,0.82); border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Editor modal */
+    #editor {
+      position: fixed; inset: 0; z-index: 40; background: var(--bg);
+      display: flex; flex-direction: column;
+      padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+    }
+    #editor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    #preview-wrap { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; border-radius: 12px; }
+    #preview-canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+    #editor-controls { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+    .slider-row { display: grid; grid-template-columns: 76px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    #feedback-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+
+    /* Test / Bench panels */
+    #test-panel {
+      position: fixed; inset: 12px; z-index: 60; background: rgba(14,14,18,0.97);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 16px;
+      overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    }
+    .pass { color: var(--ok); font-weight: 700; }
+    .fail { color: var(--danger); font-weight: 700; }
+    .warn { color: var(--accent); font-weight: 700; }
+    pre { white-space: pre-wrap; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="top-bar">
+      <div class="brand">
+        <span>FRAME</span>
+        <span id="mode-badge" class="mode-badge">DEMO</span>
+      </div>
+      <div class="top-actions">
+        <button id="source-btn" class="chip" type="button">Use Camera</button>
+        <button id="demo-btn" class="chip" type="button">Next Scene</button>
+        <button id="test-btn" class="chip hidden" type="button">Tests</button>
+      </div>
+    </div>
+
+    <div id="coach-pill">
+      <span id="coach-dot"></span>
+      <span id="coach-text">Scanning scene…</span>
+    </div>
+
+    <div id="stage">
+      <video id="video" autoplay playsinline muted class="hidden"></video>
+      <canvas id="demo-canvas"></canvas>
+      <canvas id="overlay-canvas"></canvas>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="row" id="ratio-row">
+        <button class="chip active" data-ratio="3:4" type="button">3:4</button>
+        <button class="chip" data-ratio="4:5" type="button">4:5</button>
+        <button class="chip" data-ratio="9:16" type="button">9:16</button>
+        <button class="chip" data-ratio="1:1" type="button">1:1</button>
+        <button class="chip" data-ratio="4:3" type="button">4:3</button>
+      </div>
+      <div class="shutter-row">
+        <button id="flip-btn" class="side-btn" type="button">Flip</button>
+        <button id="shutter-btn" type="button" aria-label="Capture photo"></button>
+        <button id="sound-btn" class="side-btn" type="button">Sound: On</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-capture editor -->
+  <div id="editor" class="hidden">
+    <div id="editor-header">
+      <button id="close-editor-btn" class="chip" type="button">Back</button>
+      <strong style="font-size:13px;letter-spacing:0.06em;">DEVELOP IT</strong>
+      <button id="save-btn" class="chip active" type="button">Save PNG</button>
+    </div>
+    <div id="preview-wrap">
+      <canvas id="preview-canvas"></canvas>
+    </div>
+    <div id="editor-controls">
+      <div class="row" id="look-row">
+        <button class="chip active" data-look="raw" type="button">RAW</button>
+        <button class="chip" data-look="warm" type="button">Warm</button>
+        <button class="chip" data-look="dusk" type="button">Dusk</button>
+        <button class="chip" data-look="noir" type="button">Noir</button>
+        <button class="chip" data-look="digi" type="button">DIGI</button>
+      </div>
+      <div class="row" id="crop-mode-row">
+        <button class="chip active" data-crop="framed" type="button">FRAMED CROP</button>
+        <button class="chip" data-crop="full" type="button">FULL SHOT</button>
+      </div>
+      <div class="slider-row"><span>Exposure</span><input id="sl-exp" type="range" min="-50" max="50" value="0" /><span id="val-exp">0</span></div>
+      <div class="slider-row"><span>Contrast</span><input id="sl-con" type="range" min="-50" max="50" value="0" /><span id="val-con">0</span></div>
+      <div class="slider-row"><span>Saturation</span><input id="sl-sat" type="range" min="-50" max="50" value="0" /><span id="val-sat">0</span></div>
+      <div class="slider-row"><span>Warmth</span><input id="sl-warm" type="range" min="-50" max="50" value="0" /><span id="val-warm">0</span></div>
+      <div id="feedback-row">
+        <span id="photo-report">Shot Score: —</span>
+        <div style="display:flex;gap:6px;">
+          <button id="fb-up" class="chip" type="button">👍 Good</button>
+          <button id="fb-down" class="chip" type="button">👎 Miss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ?test=1 overlay -->
+  <div id="test-panel" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>FRAME Part 0 Verification Harness</strong>
+      <button id="close-test-btn" class="chip" type="button">Close</button>
+    </div>
+    <pre id="test-output">Running tests…</pre>
+  </div>
+
+  <script src="./native-bridge.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+       * CONFIG — Single source of truth for weights, timings, flags
+       * ========================================================= */
+      const CONFIG = {
+        analysisWidth: 160,
+        analysisHeight: 120,
+        analysisIntervalMs: 85, // ~12 Hz
+        maxCanvasPixels: 12000000,
+        lockScoreThreshold: 72,
+        lockHoldMs: 550,
+        springStiffness: 18,
+        springDamping: 0.78,
+        hysteresisMargin: 4,
+        weights: {
+          saliency: 0.34,
+          golden: 0.24,
+          contrast: 0.16,
+          edge: 0.16,
+          exposure: 0.10
+        },
+        flags: {
+          feedback: true,
+          sound: true,
+          haptics: true
+        }
+      };
+
+      const RATIOS = { '3:4': 3 / 4, '4:5': 4 / 5, '9:16': 9 / 16, '1:1': 1, '4:3': 4 / 3 };
+      const LOOKS = {
+        raw:  { contrast: 0, sat: 0, warm: 0, mono: false, dateStamp: false },
+        warm: { contrast: 10, sat: 12, warm: 22, mono: false, dateStamp: false },
+        dusk: { contrast: 14, sat: -6, warm: -16, mono: false, dateStamp: false },
+        noir: { contrast: 28, sat: -100, warm: 0, mono: true, dateStamp: false },
+        digi: { contrast: 8, sat: 6, warm: 10, mono: false, dateStamp: true }
+      };
+
+      /* =========================================================
+       * State
+       * ========================================================= */
+      const state = {
+        mode: 'demo', // 'demo' | 'live'
+        demoScene: 0,
+        facingMode: 'environment',
+        ratioKey: '3:4',
+        phase: 'HUNTING', // 'HUNTING' | 'LOCKING' | 'LOCKED' | 'MANUAL'
+        lockStart: 0,
+        lastChimeAt: 0,
+        soundOn: true,
+        stream: null,
+        lastAnalysisAt: 0,
+        lastFrameAt: performance.now(),
+        bestScore: 0,
+        target: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
+        smooth: { x: 0.2, y: 0.15, w: 0.5, h: 0.67, vx: 0, vy: 0 },
+        captured: null,
+        cropMode: 'framed',
+        look: 'raw',
+        adj: { exp: 0, con: 0, sat: 0, warm: 0 }
+      };
+
+      /* =========================================================
+       * DOM Refs
+       * ========================================================= */
+      const $ = (id) => document.getElementById(id);
+      const video = $('video');
+      const demoCanvas = $('demo-canvas');
+      const demoCtx = demoCanvas.getContext('2d');
+      const overlay = $('overlay-canvas');
+      const overlayCtx = overlay.getContext('2d');
+      const previewCanvas = $('preview-canvas');
+      const previewCtx = previewCanvas.getContext('2d');
+
+      const analysisCanvas = document.createElement('canvas');
+      analysisCanvas.width = CONFIG.analysisWidth;
+      analysisCanvas.height = CONFIG.analysisHeight;
+      const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+
+      let audioCtx = null;
+
+      /* =========================================================
+       * Feature Map: Audio & Haptics (playLockChime, triggerHaptic)
+       * ========================================================= */
+      function playLockChime() {
+        if (!state.soundOn || !CONFIG.flags.sound) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } catch {}
+      }
+
+      function triggerHaptic() {
+        if (!CONFIG.flags.haptics) return;
+        if (window.frameNativeHaptic && window.frameNativeHaptic('LIGHT')) return;
+        try { navigator.vibrate?.(12); } catch {}
+      }
+
+      /* =========================================================
+       * Feature Map: Demo Scenes (drawDemoScene)
+       * ========================================================= */
+      function drawDemoScene(ctx, w, h, sceneIndex, t) {
+        const idx = sceneIndex % 3;
+        if (idx === 0) {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#1B2A49');
+          g.addColorStop(0.55, '#F29F67');
+          g.addColorStop(1, '#261C1A');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          const sunX = w * (0.62 + Math.sin(t * 0.0005) * 0.04);
+          ctx.fillStyle = '#FFE29A';
+          ctx.beginPath(); ctx.arc(sunX, h * 0.42, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#121016';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.68);
+          ctx.lineTo(w * 0.35, h * 0.54);
+          ctx.lineTo(w * 0.72, h * 0.64);
+          ctx.lineTo(w, h * 0.58);
+          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        } else if (idx === 1) {
+          ctx.fillStyle = '#1F2229';
+          ctx.fillRect(0, 0, w, h);
+          const cx = w * 0.38, cy = h * 0.44;
+          ctx.fillStyle = '#E8C5A5';
+          ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#D96B43';
+          ctx.beginPath(); ctx.ellipse(cx, cy + Math.min(w, h) * 0.22, Math.min(w, h) * 0.14, Math.min(w, h) * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#2B2B31';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#F0EDE5';
+          ctx.beginPath(); ctx.arc(w * 0.60, h * 0.52, Math.min(w, h) * 0.18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#5BB381';
+          ctx.beginPath(); ctx.arc(w * 0.56, h * 0.49, Math.min(w, h) * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#E46A4B';
+          ctx.beginPath(); ctx.arc(w * 0.64, h * 0.54, Math.min(w, h) * 0.06, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      /* =========================================================
+       * Feature Map: Composition Engine (scoreCandidate, findBestCrop)
+       * ========================================================= */
+      function scoreCandidate(data, iw, ih, box) {
+        const x0 = Math.max(0, Math.floor(box.x * iw));
+        const y0 = Math.max(0, Math.floor(box.y * ih));
+        const x1 = Math.min(iw - 1, Math.floor((box.x + box.w) * iw));
+        const y1 = Math.min(ih - 1, Math.floor((box.y + box.h) * ih));
+        const step = 2;
+        let count = 0, lumSum = 0, lumSq = 0, satSum = 0, edgeSum = 0;
+
+        for (let y = y0; y < y1; y += step) {
+          for (let x = x0; x < x1; x += step) {
+            const i = (y * iw + x) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            const sat = mx > 0 ? (mx - mn) / mx : 0;
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            lumSum += lum; lumSq += lum * lum; satSum += sat;
+            if (x > 0 && x < iw - 1 && y > 0 && y < ih - 1) {
+              const iL = (y * iw + (x - 1)) * 4;
+              const iR = (y * iw + (x + 1)) * 4;
+              const gx = Math.abs(data[iR] - data[iL]);
+              edgeSum += gx / 255;
+            }
+            count++;
+          }
+        }
+        if (!count) return 0;
+        const meanLum = lumSum / count;
+        const variance = Math.max(0, lumSq / count - meanLum * meanLum);
+        const stdLum = Math.sqrt(variance);
+        const saliency = Math.min(1, (satSum / count) * 2.2);
+        const contrast = Math.min(1, stdLum * 2.8);
+        const edge = Math.min(1, (edgeSum / count) * 4.0);
+        const exposure = Math.max(0, 1 - Math.abs(meanLum - 0.5) * 2.2);
+
+        const cx = box.x + box.w * 0.5;
+        const cy = box.y + box.h * 0.5;
+        const goldenPts = [[0.382, 0.382], [0.618, 0.382], [0.382, 0.618], [0.618, 0.618]];
+        let minDist = 1;
+        for (const [gx, gy] of goldenPts) {
+          const d = Math.hypot(cx - gx, cy - gy);
+          if (d < minDist) minDist = d;
+        }
+        const golden = Math.max(0, 1 - minDist * 2.0);
+        const w = CONFIG.weights;
+        const total = w.saliency * saliency + w.golden * golden + w.contrast * contrast + w.edge * edge + w.exposure * exposure;
+        return Math.round(Math.max(0, Math.min(100, total * 100)));
+      }
+
+      function findBestCrop(imageData, ratioKey) {
+        const iw = imageData.width, ih = imageData.height, data = imageData.data;
+        const targetRatio = RATIOS[ratioKey] || 0.75;
+        const scales = [0.62, 0.78, 0.90];
+        let best = { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
+
+        for (const s of scales) {
+          let bw, bh;
+          if (iw / ih > targetRatio) {
+            bh = s;
+            bw = Math.min(1, (bh * ih * targetRatio) / iw);
+          } else {
+            bw = s;
+            bh = Math.min(1, (bw * iw / targetRatio) / ih);
+          }
+          const stepsX = 4, stepsY = 4;
+          for (let iy = 0; iy <= stepsY; iy++) {
+            for (let ix = 0; ix <= stepsX; ix++) {
+              const x = (1 - bw) * (ix / stepsX);
+              const y = (1 - bh) * (iy / stepsY);
+              const box = { x, y, w: bw, h: bh };
+              const score = scoreCandidate(data, iw, ih, box);
+              if (score > best.score) best = { ...box, score };
+            }
+          }
+        }
+        return best;
+      }
+
+      /* =========================================================
+       * Feature Map: Spring-Damper & State Machine
+       * ========================================================= */
+      function stepPhysics(dt) {
+        const clampedDt = Math.max(0, Math.min(0.05, dt));
+        const alpha = 1 - Math.exp(-CONFIG.springStiffness * clampedDt);
+        state.smooth.x += (state.target.x - state.smooth.x) * alpha;
+        state.smooth.y += (state.target.y - state.smooth.y) * alpha;
+        state.smooth.w += (state.target.w - state.smooth.w) * alpha;
+        state.smooth.h += (state.target.h - state.smooth.h) * alpha;
+      }
+
+      function updateCoach() {
+        const pill = $('coach-pill');
+        const txt = $('coach-text');
+        const shutter = $('shutter-btn');
+        if (state.phase === 'MANUAL') {
+          pill.classList.remove('locked'); shutter.classList.remove('locked');
+          txt.textContent = 'Manual frame — double-tap to resume';
+          return;
+        }
+        const dx = (state.target.x + state.target.w * 0.5) - 0.5;
+        const dy = (state.target.y + state.target.h * 0.5) - 0.5;
+        if (state.phase === 'LOCKED') {
+          pill.classList.add('locked'); shutter.classList.add('locked');
+          txt.textContent = `Hold still, perfect · ${state.bestScore}`;
+        } else if (Math.abs(dx) > 0.12) {
+          pill.classList.remove('locked'); shutter.classList.remove('locked');
+          txt.textContent = dx > 0 ? 'Turn slightly right' : 'Turn slightly left';
+        } else if (Math.abs(dy) > 0.12) {
+          pill.classList.remove('locked'); shutter.classList.remove('locked');
+          txt.textContent = dy > 0 ? 'Tilt slightly down' : 'Tilt slightly up';
+        } else {
+          pill.classList.remove('locked'); shutter.classList.remove('locked');
+          txt.textContent = `Framing… · ${state.bestScore}`;
+        }
+      }
+
+      /* =========================================================
+       * Render Loop
+       * ========================================================= */
+      function resizeCanvases() {
+        const rect = $('stage').getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        if (demoCanvas.width !== w || demoCanvas.height !== h) {
+          demoCanvas.width = w; demoCanvas.height = h;
+          overlay.width = w; overlay.height = h;
+        }
+      }
+
+      function renderOverlay() {
+        const w = overlay.width, h = overlay.height;
+        overlayCtx.clearRect(0, 0, w, h);
+        const b = state.smooth;
+        const rx = b.x * w, ry = b.y * h, rw = b.w * w, rh = b.h * h;
+        const color = state.phase === 'LOCKED' ? '#3AD29F' : '#F5C842';
+        const c = Math.max(16, Math.min(30, Math.min(rw, rh) * 0.16));
+
+        overlayCtx.strokeStyle = color;
+        overlayCtx.lineWidth = 3;
+        overlayCtx.lineCap = 'round';
+        overlayCtx.beginPath();
+        // Top-left
+        overlayCtx.moveTo(rx, ry + c); overlayCtx.lineTo(rx, ry); overlayCtx.lineTo(rx + c, ry);
+        // Top-right
+        overlayCtx.moveTo(rx + rw - c, ry); overlayCtx.lineTo(rx + rw, ry); overlayCtx.lineTo(rx + rw, ry + c);
+        // Bottom-right
+        overlayCtx.moveTo(rx + rw, ry + rh - c); overlayCtx.lineTo(rx + rw, ry + rh); overlayCtx.lineTo(rx + rw - c, ry + rh);
+        // Bottom-left
+        overlayCtx.moveTo(rx + c, ry + rh); overlayCtx.lineTo(rx, ry + rh); overlayCtx.lineTo(rx, ry + rh - c);
+        overlayCtx.stroke();
+      }
+
+      function tick(now) {
+        const dt = (now - state.lastFrameAt) / 1000;
+        state.lastFrameAt = now;
+        resizeCanvases();
+
+        if (state.mode === 'demo') {
+          drawDemoScene(demoCtx, demoCanvas.width, demoCanvas.height, state.demoScene, now);
+        }
+
+        if (now - state.lastAnalysisAt >= CONFIG.analysisIntervalMs && state.phase !== 'MANUAL') {
+          state.lastAnalysisAt = now;
+          const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
+          try {
+            analysisCtx.drawImage(src, 0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight);
+            const imgData = analysisCtx.getImageData(0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight);
+            const best = findBestCrop(imgData, state.ratioKey);
+            if (best.score >= state.bestScore + CONFIG.hysteresisMargin || state.phase === 'HUNTING') {
+              state.target = { x: best.x, y: best.y, w: best.w, h: best.h };
+              state.bestScore = best.score;
+            }
+            if (best.score >= CONFIG.lockScoreThreshold) {
+              if (state.phase === 'HUNTING') { state.phase = 'LOCKING'; state.lockStart = now; }
+              else if (state.phase === 'LOCKING' && now - state.lockStart >= CONFIG.lockHoldMs) {
+                state.phase = 'LOCKED';
+                if (now - state.lastChimeAt > 1200) {
+                  state.lastChimeAt = now;
+                  playLockChime();
+                  triggerHaptic();
+                }
+              }
+            } else {
+              state.phase = 'HUNTING';
+            }
+          } catch {}
+        }
+
+        stepPhysics(dt);
+        renderOverlay();
+        updateCoach();
+        requestAnimationFrame(tick);
+      }
+
+      /* =========================================================
+       * Camera Lifecycle
+       * ========================================================= */
+      function stopCamera() {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+      }
+
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $('coach-text').textContent = 'Camera API unavailable — using DEMO mode';
+          return;
+        }
+        stopCamera();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          state.stream = stream;
+          video.srcObject = stream;
+          await video.play();
+          state.mode = 'live';
+          video.classList.remove('hidden');
+          demoCanvas.classList.add('hidden');
+          $('mode-badge').textContent = 'LIVE';
+          $('source-btn').textContent = 'Use Demo';
+        } catch {
+          state.mode = 'demo';
+          video.classList.add('hidden');
+          demoCanvas.classList.remove('hidden');
+          $('mode-badge').textContent = 'DEMO';
+          $('source-btn').textContent = 'Use Camera';
+          $('coach-text').textContent = 'Camera denied — using DEMO mode';
+        }
+      }
+
+      window.frameOnAppResume = function () {
+        if (state.mode === 'live') startCamera();
+      };
+
+      /* =========================================================
+       * Capture & Editor
+       * ========================================================= */
+      function capturePhoto() {
+        const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
+        const w = src.videoWidth || src.width;
+        const h = src.videoHeight || src.height;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(src, 0, 0, w, h);
+        state.captured = { canvas: c, box: { ...state.smooth }, score: state.bestScore };
+        $('photo-report').textContent = `Shot Score: ${state.bestScore} · ${state.ratioKey}`;
+        $('editor').classList.remove('hidden');
+        renderPreview();
+      }
+
+      function renderPreview() {
+        if (!state.captured) return;
+        const { canvas: src, box } = state.captured;
+        const sx = state.cropMode === 'framed' ? Math.floor(box.x * src.width) : 0;
+        const sy = state.cropMode === 'framed' ? Math.floor(box.y * src.height) : 0;
+        const sw = state.cropMode === 'framed' ? Math.floor(box.w * src.width) : src.width;
+        const sh = state.cropMode === 'framed' ? Math.floor(box.h * src.height) : src.height;
+        const area = sw * sh;
+        const scale = area > CONFIG.maxCanvasPixels ? Math.sqrt(CONFIG.maxCanvasPixels / area) : 1;
+        previewCanvas.width = Math.max(1, Math.floor(sw * scale));
+        previewCanvas.height = Math.max(1, Math.floor(sh * scale));
+
+        const look = LOOKS[state.look] || LOOKS.raw;
+        const bri = 100 + state.adj.exp;
+        const con = 100 + state.adj.con + look.contrast;
+        const sat = Math.max(0, 100 + state.adj.sat + look.sat);
+        const sep = Math.max(0, (state.adj.warm + look.warm) * 0.6);
+        previewCtx.filter = `brightness(${bri}%) contrast(${con}%) saturate(${sat}%) sepia(${sep}%)`;
+        previewCtx.drawImage(src, sx, sy, sw, sh, 0, 0, previewCanvas.width, previewCanvas.height);
+        previewCtx.filter = 'none';
+
+        if (look.dateStamp) {
+          const d = new Date();
+          const label = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
+          previewCtx.font = `bold ${Math.max(14, Math.floor(previewCanvas.width * 0.04))}px ui-monospace, monospace`;
+          previewCtx.fillStyle = '#FF9C38';
+          previewCtx.fillText(label, previewCanvas.width - previewCtx.measureText(label).width - 18, previewCanvas.height - 18);
+        }
+      }
+
+      /* =========================================================
+       * Feedback Storage (Part 0D)
+       * ========================================================= */
+      function saveFeedback(vote) {
+        if (!CONFIG.flags.feedback) return;
+        try {
+          const key = 'frame_feedback_v1';
+          const list = JSON.parse(localStorage.getItem(key) || '[]');
+          list.push({ ts: Date.now(), mode: state.mode, ratio: state.ratioKey, score: state.bestScore, vote });
+          localStorage.setItem(key, JSON.stringify(list.slice(-200)));
+          $('photo-report').textContent = `Saved ${vote === 'up' ? '👍' : '👎'} (${list.length} local votes)`;
+        } catch {}
+      }
+
+      /* =========================================================
+       * Wire UI Events
+       * ========================================================= */
+      $('source-btn').addEventListener('click', () => {
+        if (state.mode === 'demo') startCamera();
+        else {
+          stopCamera();
+          state.mode = 'demo';
+          video.classList.add('hidden');
+          demoCanvas.classList.remove('hidden');
+          $('mode-badge').textContent = 'DEMO';
+          $('source-btn').textContent = 'Use Camera';
+        }
+      });
+      $('demo-btn').addEventListener('click', () => { state.demoScene = (state.demoScene + 1) % 3; state.phase = 'HUNTING'; });
+      $('flip-btn').addEventListener('click', () => {
+        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+        if (state.mode === 'live') startCamera();
+      });
+      $('sound-btn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        $('sound-btn').textContent = `Sound: ${state.soundOn ? 'On' : 'Off'}`;
+      });
+      $('shutter-btn').addEventListener('click', capturePhoto);
+      $('close-editor-btn').addEventListener('click', () => $('editor').classList.add('hidden'));
+      $('save-btn').addEventListener('click', async () => {
+        if (await window.frameNativeSaveOrShare?.(previewCanvas, 'FRAME-' + Date.now() + '.png')) return;
+        try {
+          const a = document.createElement('a');
+          a.href = previewCanvas.toDataURL('image/png');
+          a.download = 'FRAME-' + Date.now() + '.png';
+          a.click();
+        } catch {}
+      });
+
+      document.querySelectorAll('#ratio-row .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#ratio-row .chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.ratioKey = btn.dataset.ratio;
+          state.phase = 'HUNTING';
+        });
+      });
+      document.querySelectorAll('#look-row .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#look-row .chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.look = btn.dataset.look;
+          renderPreview();
+        });
+      });
+      document.querySelectorAll('#crop-mode-row .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#crop-mode-row .chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.cropMode = btn.dataset.crop;
+          renderPreview();
+        });
+      });
+      ['exp', 'con', 'sat', 'warm'].forEach((k) => {
+        $(`sl-${k}`).addEventListener('input', (e) => {
+          state.adj[k] = Number(e.target.value);
+          $(`val-${k}`).textContent = e.target.value;
+          renderPreview();
+        });
+      });
+      $('fb-up').addEventListener('click', () => saveFeedback('up'));
+      $('fb-down').addEventListener('click', () => saveFeedback('down'));
+
+      // Drag/double-tap manual override on viewfinder
+      let dragging = false;
+      overlay.addEventListener('pointerdown', (e) => { dragging = true; state.phase = 'MANUAL'; moveManual(e); });
+      overlay.addEventListener('pointermove', (e) => { if (dragging) moveManual(e); });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      overlay.addEventListener('dblclick', () => { state.phase = 'HUNTING'; });
+      function moveManual(e) {
+        const r = overlay.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width;
+        const ny = (e.clientY - r.top) / r.height;
+        state.target.x = Math.max(0, Math.min(1 - state.target.w, nx - state.target.w / 2));
+        state.target.y = Math.max(0, Math.min(1 - state.target.h, ny - state.target.h / 2));
+      }
+
+      /* =========================================================
+       * ?test=1 Harness (removable in one block)
+       * ========================================================= */
+      function runPart0Tests() {
+        const lines = [];
+        const ok = (name, pass, detail) => lines.push(`${pass ? 'PASS' : 'FAIL'}  ${name}  (${detail})`);
+
+        // 1. Uniform image saliency test
+        const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
+        const tctx = tc.getContext('2d');
+        tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120);
+        const uImg = tctx.getImageData(0, 0, 160, 120);
+        const s1 = scoreCandidate(uImg.data, 160, 120, { x: 0.1, y: 0.1, w: 0.5, h: 0.5 });
+        const s2 = scoreCandidate(uImg.data, 160, 120, { x: 0.3, y: 0.3, w: 0.5, h: 0.5 });
+        ok('uniform-exposure', Number.isFinite(s1) && Number.isFinite(s2), `s1=${s1}, s2=${s2}`);
+
+        // 2. Saturated square saliency test
+        tctx.fillStyle = '#FF3300'; tctx.fillRect(96, 40, 28, 28);
+        const salImg = tctx.getImageData(0, 0, 160, 120);
+        const bestSal = findBestCrop(salImg, '3:4');
+        const contains = bestSal.x <= 0.65 && bestSal.x + bestSal.w >= 0.60;
+        ok('saliency-box-contains-target', contains, `box=(${bestSal.x.toFixed(2)},${bestSal.y.toFixed(2)},${bestSal.w.toFixed(2)},${bestSal.h.toFixed(2)}) score=${bestSal.score}`);
+
+        // 3. Crop bounds & aspect ratio check
+        const inBounds = bestSal.x >= 0 && bestSal.y >= 0 && bestSal.x + bestSal.w <= 1.001 && bestSal.y + bestSal.h <= 1.001;
+        ok('crop-in-bounds', inBounds, `x+w=${(bestSal.x + bestSal.w).toFixed(3)}, y+h=${(bestSal.y + bestSal.h).toFixed(3)}`);
+
+        // 4. Performance timing (50 runs)
+        const times = [];
+        for (let i = 0; i < 50; i++) {
+          const t0 = performance.now();
+          findBestCrop(salImg, '3:4');
+          times.push(performance.now() - t0);
+        }
+        times.sort((a, b) => a - b);
+        const p95 = times[Math.floor(times.length * 0.95)];
+        ok('perf-p95-under-15ms', p95 < 15, `min=${times[0].toFixed(2)}ms med=${times[25].toFixed(2)}ms p95=${p95.toFixed(2)}ms max=${times[49].toFixed(2)}ms`);
+
+        $('test-output').textContent = lines.join('\n');
+        $('test-panel').classList.remove('hidden');
+      }
+
+      if (new URLSearchParams(location.search).get('test') === '1') {
+        $('test-btn').classList.remove('hidden');
+        $('test-btn').addEventListener('click', runPart0Tests);
+        $('close-test-btn').addEventListener('click', () => $('test-panel').classList.add('hidden'));
+        runPart0Tests();
+      }
+
+      // Register Service Worker
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
