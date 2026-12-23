@@ -191,6 +191,27 @@
     .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
     #feedback-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
 
+    /* Library & Cull (Part 1) */
+    .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .lib-item {
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .lib-item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; cursor: pointer; background: #000; }
+    .lib-meta { padding: 5px 6px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; gap: 4px; }
+    .lib-actions { display: flex; gap: 3px; padding: 0 5px 5px 5px; justify-content: space-between; }
+    .lib-actions button { flex: 1; padding: 4px 0; border-radius: 6px; font-size: 10px; background: rgba(255,255,255,0.08); }
+    .lib-actions button.on { background: var(--accent); color: #0A0A0C; }
+    #cull-stage {
+      flex: 1; min-height: 220px; background: #000; border-radius: 12px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    #cull-img { max-width: 100%; max-height: 62dvh; object-fit: contain; }
+    #cull-badge {
+      position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px;
+      background: rgba(14,14,18,0.86); border: 1px solid rgba(255,255,255,0.18); font-size: 11px; font-weight: 700;
+    }
+
     /* Toggles */
     .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
     .toggle-row label { font-size: 12px; font-weight: 600; }
@@ -222,6 +243,7 @@
         <button id="pose-btn" class="chip" type="button">Pose</button>
         <button id="friend-btn" class="chip" type="button">Friend</button>
         <button id="digi-btn" class="chip" type="button">DIGI</button>
+        <button id="lib-btn" class="chip" type="button">Library</button>
         <button id="settings-btn" class="chip" type="button">Settings</button>
         <button id="bench-btn" class="chip hidden" type="button">Bench</button>
         <button id="test-btn" class="chip hidden" type="button">Tests</button>
@@ -353,6 +375,54 @@
     </div>
   </div>
 
+  <!-- Part 1: Library Drawer -->
+  <div id="library-panel" class="overlay-panel hidden">
+    <div class="panel-header">
+      <strong>Library (On-Device)</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <label class="chip active" style="cursor:pointer;">
+          Import Photos
+          <input id="import-input" type="file" accept="image/*" multiple style="display:none;" />
+        </label>
+        <button id="open-cull-btn" class="chip" type="button">Cull Mode</button>
+        <button id="close-lib-btn" class="chip" type="button">Close</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <div class="row" id="lib-filter-row">
+        <button class="chip active" data-lfilter="all" type="button">All</button>
+        <button class="chip" data-lfilter="kept" type="button">Kept</button>
+        <button class="chip" data-lfilter="starred" type="button">Starred</button>
+        <button class="chip" data-lfilter="import" type="button">Imported</button>
+      </div>
+      <div class="row" id="lib-sort-row">
+        <button class="chip active" data-lsort="newest" type="button">Newest</button>
+        <button class="chip" data-lsort="score" type="button">Score</button>
+      </div>
+    </div>
+    <div id="lib-status" class="mono" style="color:var(--muted);">0 photos stored locally in IndexedDB.</div>
+    <div id="lib-grid" class="lib-grid"></div>
+  </div>
+
+  <!-- Part 1: Cull Mode -->
+  <div id="cull-panel" class="overlay-panel hidden">
+    <div class="panel-header">
+      <strong>Cull Mode (K / D / S / Z)</strong>
+      <button id="close-cull-btn" class="chip" type="button">Done</button>
+    </div>
+    <div id="cull-stage">
+      <img id="cull-img" alt="Photo to cull" />
+      <div id="cull-badge">—</div>
+    </div>
+    <div id="cull-meta" class="mono" style="color:var(--muted);text-align:center;">—</div>
+    <div class="row">
+      <button id="cull-discard" class="chip danger" type="button">← Discard (D)</button>
+      <button id="cull-undo" class="chip" type="button">Undo (Z)</button>
+      <button id="cull-star" class="chip" type="button">↑ Star (S)</button>
+      <button id="cull-keep" class="chip active" type="button">→ Keep (K)</button>
+    </div>
+  </div>
+
   <!-- Settings & Part 0D Feedback Stats -->
   <div id="settings-panel" class="overlay-panel hidden">
     <div class="panel-header">
@@ -360,6 +430,10 @@
       <button id="close-settings-btn" class="chip" type="button">Close</button>
     </div>
     <div class="card">
+      <div class="toggle-row">
+        <label for="toggle-autosave">Auto-save captures<small>Store every capture locally in Library (IndexedDB)</small></label>
+        <input id="toggle-autosave" class="switch" type="checkbox" checked />
+      </div>
       <div class="toggle-row">
         <label for="toggle-haptics">Haptics<small>Subtle vibration when frame locks</small></label>
         <input id="toggle-haptics" class="switch" type="checkbox" checked />
@@ -457,22 +531,16 @@
        * FEATURE -> FUNCTION MAP
        * - Core Camera / Demo Scenes: startCamera, stopCamera, drawDemoScene
        * - Composition Engine: scoreCandidate, findAllCandidates, findBestCrop, findTopDistinctSpots
-       * - Scene & Lighting Analysis: classifyScene, classifyLighting, detectHorizonRow, computeNoiseEstimate, computeSymmetryScore
-       * - Coaching & Physics: stepPhysics, getCoachMessage, updateCoach, renderPolaroid, startSweepScan
-       * - Modes & Controls: POSES (12 original SVG silhouettes), toggleFriendMode, toggleDigiMode
-       * - Editor & Export: capturePhoto, renderPreview, exportPng
+       * - Scene & Lighting Analysis: classifyLighting, detectHorizonRow, computeNoiseEstimate, computeSymmetryScore
+       * - Coaching & Physics: stepPhysics, getCoachMessage, updateCoach, renderPolaroid, updateSweep
+       * - Modes & Controls: POSES (12 original SVG silhouettes), friend/digi toggles
+       * - Editor & Export: capturePhoto, renderPreview
+       * - Part 1 Library, Cull & Import: libOpenDB, libPut, libGetAll, libDelete, renderLibrary, importFiles, openCull, cullAction
        * - Feedback & Style (0D): loadFeedback, saveFeedback, applyLearnedStyle, renderFeedbackStats
        * - Removable Verification (0B/0C): runPart0Tests, renderBenchCanvas
        * ========================================================= */
 
-      const DEFAULT_WEIGHTS = {
-        saliency: 0.34,
-        golden: 0.24,
-        contrast: 0.16,
-        edge: 0.16,
-        exposure: 0.10
-      };
-
+      const DEFAULT_WEIGHTS = { saliency: 0.34, golden: 0.24, contrast: 0.16, edge: 0.16, exposure: 0.10 };
       const SCENE_PROFILES = {
         landscape: { label: 'Coast', weights: { saliency: 0.28, golden: 0.26, contrast: 0.18, edge: 0.18, exposure: 0.10 } },
         street:    { label: 'Neon',  weights: { saliency: 0.36, golden: 0.20, contrast: 0.22, edge: 0.14, exposure: 0.08 } },
@@ -480,24 +548,16 @@
       };
 
       const CONFIG = {
-        analysisWidth: 160,
-        analysisHeight: 120,
-        analysisIntervalMs: 85,
-        maxCanvasPixels: 12000000,
-        lockScoreThreshold: 72,
-        lockHoldMs: 550,
-        coachMinDisplayMs: 750,
-        springStiffness: 18,
-        hysteresisMargin: 4,
+        analysisWidth: 160, analysisHeight: 120, analysisIntervalMs: 85, maxCanvasPixels: 12000000,
+        lockScoreThreshold: 72, lockHoldMs: 550, coachMinDisplayMs: 750, springStiffness: 18, hysteresisMargin: 4,
         weights: { ...DEFAULT_WEIGHTS },
-        flags: { feedback: true, sound: true, haptics: true }
+        flags: { feedback: true, sound: true, haptics: true, autoSave: true }
       };
 
       const STORAGE_KEYS = {
         feedback: 'frame_feedback_v1',
         learnStyle: 'frame_learn_style_v1',
-        benchVotes: 'frame_bench_votes_v1',
-        prefs: 'frame_prefs_v1'
+        benchVotes: 'frame_bench_votes_v1'
       };
 
       const RATIOS = { '3:4': 3 / 4, '4:5': 4 / 5, '9:16': 9 / 16, '1:1': 1, '4:3': 4 / 3 };
@@ -512,7 +572,6 @@
         archive: { contrast: -6, sat: -35, warm: 16, dateStamp: false }
       };
 
-      /* 12 Original Minimalist Inline-SVG Pose Silhouettes */
       const POSES = {
         her: [
           { name: 'Contrapposto', d: 'M50 18a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M50 32 L46 58 L38 88 M50 32 L56 58 L60 88 M46 38 L34 52 M54 38 L66 48' },
@@ -536,60 +595,203 @@
         ]
       };
 
-      /* State */
       const state = {
-        mode: 'demo',
-        demoScene: 0,
-        facingMode: 'environment',
-        ratioKey: '3:4',
-        zoom: 1,
-        gridOn: false,
-        timerSec: 0,
-        digiMode: false,
-        friendMode: false,
-        activePose: null,
-        sweepActive: false,
-        sweepSamples: [],
-        sweepStartAt: 0,
-        phase: 'HUNTING',
-        lockStart: 0,
-        lastChimeAt: 0,
-        lastSpokenAt: 0,
-        lastCoachMsg: 'Scanning scene…',
-        lastCoachAt: 0,
-        soundOn: true,
-        learnStyle: false,
-        stream: null,
-        lastAnalysisAt: 0,
-        lastFrameAt: performance.now(),
-        bestScore: 0,
-        spots: [],
-        reasons: [],
-        target: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
-        smooth: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
-        captured: null,
-        cropMode: 'framed',
-        look: 'raw',
-        frameStyle: 'plain',
-        adj: { exp: 0, con: 0, sat: 0, warm: 0 },
-        benchScene: 0
+        mode: 'demo', demoScene: 0, facingMode: 'environment', ratioKey: '3:4', zoom: 1,
+        gridOn: false, timerSec: 0, digiMode: false, friendMode: false, activePose: null,
+        sweepActive: false, sweepSamples: [], sweepStartAt: 0, phase: 'HUNTING', lockStart: 0,
+        lastChimeAt: 0, lastSpokenAt: 0, lastCoachMsg: 'Scanning scene…', lastCoachAt: 0,
+        soundOn: true, learnStyle: false, stream: null, lastAnalysisAt: 0, lastFrameAt: performance.now(),
+        bestScore: 0, spots: [], reasons: [],
+        target: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 }, smooth: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
+        captured: null, cropMode: 'framed', look: 'raw', frameStyle: 'plain',
+        adj: { exp: 0, con: 0, sat: 0, warm: 0 }, benchScene: 0,
+        libFilter: 'all', libSort: 'newest', libCache: [], cullIndex: 0, cullHistory: []
       };
 
       const $ = (id) => document.getElementById(id);
-      const video = $('video');
-      const demoCanvas = $('demo-canvas');
-      const demoCtx = demoCanvas.getContext('2d');
-      const overlay = $('overlay-canvas');
-      const overlayCtx = overlay.getContext('2d');
-      const polaroidCanvas = $('polaroid-canvas');
-      const polaroidCtx = polaroidCanvas.getContext('2d');
-      const previewCanvas = $('preview-canvas');
-      const previewCtx = previewCanvas.getContext('2d');
+      const video = $('video'), demoCanvas = $('demo-canvas'), demoCtx = demoCanvas.getContext('2d');
+      const overlay = $('overlay-canvas'), overlayCtx = overlay.getContext('2d');
+      const polaroidCanvas = $('polaroid-canvas'), polaroidCtx = polaroidCanvas.getContext('2d');
+      const previewCanvas = $('preview-canvas'), previewCtx = previewCanvas.getContext('2d');
       const analysisCanvas = document.createElement('canvas');
-      analysisCanvas.width = CONFIG.analysisWidth;
-      analysisCanvas.height = CONFIG.analysisHeight;
+      analysisCanvas.width = CONFIG.analysisWidth; analysisCanvas.height = CONFIG.analysisHeight;
       const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
       let audioCtx = null;
+
+      /* =========================================================
+       * PART 1: IndexedDB Library Store (frame_library_db)
+       * ========================================================= */
+      function libOpenDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+          const req = indexedDB.open('frame_library_db', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('photos')) {
+              db.createObjectStore('photos', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function libPut(record) {
+        try {
+          const db = await libOpenDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('photos', 'readwrite');
+            tx.objectStore('photos').put(record);
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch {}
+      }
+      async function libGetAll() {
+        try {
+          const db = await libOpenDB();
+          return await new Promise((res, rej) => {
+            const tx = db.transaction('photos', 'readonly');
+            const req = tx.objectStore('photos').getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+        } catch { return []; }
+      }
+      async function libDelete(id) {
+        try {
+          const db = await libOpenDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('photos', 'readwrite');
+            tx.objectStore('photos').delete(id);
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch {}
+      }
+
+      function getFilteredLibrary() {
+        let items = [...state.libCache];
+        if (state.libFilter === 'kept') items = items.filter((p) => p.kept === true);
+        else if (state.libFilter === 'starred') items = items.filter((p) => p.starred === true);
+        else if (state.libFilter === 'import') items = items.filter((p) => p.source === 'import');
+        if (state.libSort === 'score') items.sort((a, b) => (b.score || 0) - (a.score || 0));
+        else items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        return items;
+      }
+
+      async function renderLibrary() {
+        state.libCache = await libGetAll();
+        const items = getFilteredLibrary();
+        $('lib-status').textContent = `${items.length} shown · ${state.libCache.length} total stored locally in IndexedDB.`;
+        const grid = $('lib-grid');
+        grid.innerHTML = '';
+        items.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'lib-item';
+          const img = document.createElement('img');
+          img.src = p.dataUrl;
+          img.alt = `Photo score ${p.score}`;
+          img.addEventListener('click', () => openPhotoInEditor(p));
+          const meta = document.createElement('div');
+          meta.className = 'lib-meta';
+          meta.innerHTML = `<span>${p.score ?? '—'} pts</span><span>${p.source === 'import' ? 'IMP' : p.ratio}</span>`;
+          const actions = document.createElement('div');
+          actions.className = 'lib-actions';
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button'; starBtn.textContent = p.starred ? '★' : '☆';
+          if (p.starred) starBtn.classList.add('on');
+          starBtn.addEventListener('click', async () => { p.starred = !p.starred; await libPut(p); renderLibrary(); });
+          const keepBtn = document.createElement('button');
+          keepBtn.type = 'button'; keepBtn.textContent = p.kept === false ? '✕' : '✓';
+          if (p.kept === true) keepBtn.classList.add('on');
+          keepBtn.addEventListener('click', async () => { p.kept = p.kept === true ? false : true; await libPut(p); renderLibrary(); });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button'; delBtn.textContent = '🗑';
+          delBtn.addEventListener('click', async () => { await libDelete(p.id); renderLibrary(); });
+          actions.append(starBtn, keepBtn, delBtn);
+          card.append(img, meta, actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function openPhotoInEditor(p) {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.width; c.height = img.height;
+          c.getContext('2d').drawImage(img, 0, 0);
+          state.captured = { canvas: c, box: { x: 0, y: 0, w: 1, h: 1 }, score: p.score || 0 };
+          state.cropMode = 'full';
+          $('photo-report').textContent = `Library · Score: ${p.score || 0} · ${p.ratio || '3:4'}`;
+          $('library-panel').classList.add('hidden');
+          $('editor').classList.remove('hidden');
+          renderPreview();
+        };
+        img.src = p.dataUrl;
+      }
+
+      async function importFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        $('lib-status').textContent = `Importing ${fileList.length} photo(s)…`;
+        for (const file of Array.from(fileList)) {
+          await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = async () => {
+                analysisCtx.drawImage(img, 0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight);
+                const best = findBestCrop(analysisCtx.getImageData(0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight), state.ratioKey);
+                await libPut({
+                  id: 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  ts: Date.now(), dataUrl: reader.result, score: best.score,
+                  ratio: state.ratioKey, zoom: 1, look: 'raw', frame: 'plain',
+                  kept: null, starred: false, source: 'import', note: file.name
+                });
+                resolve();
+              };
+              img.onerror = () => resolve();
+              img.src = reader.result;
+            };
+            reader.onerror = () => resolve();
+            reader.readAsDataURL(file);
+          });
+        }
+        await renderLibrary();
+      }
+
+      function renderCull() {
+        const items = getFilteredLibrary();
+        if (!items.length) {
+          $('cull-img').src = '';
+          $('cull-badge').textContent = 'Empty';
+          $('cull-meta').textContent = 'No photos in current Library filter.';
+          return;
+        }
+        state.cullIndex = Math.max(0, Math.min(items.length - 1, state.cullIndex));
+        const p = items[state.cullIndex];
+        $('cull-img').src = p.dataUrl;
+        const status = p.kept === true ? 'KEPT' : p.kept === false ? 'DISCARDED' : 'UNREVIEWED';
+        $('cull-badge').textContent = `${state.cullIndex + 1}/${items.length} · ${status}${p.starred ? ' ★' : ''}`;
+        $('cull-meta').textContent = `Score: ${p.score ?? '—'} · ${p.source.toUpperCase()} · ${new Date(p.ts).toLocaleString()}`;
+      }
+      async function cullAction(action) {
+        const items = getFilteredLibrary();
+        if (!items.length) return;
+        if (action === 'undo') {
+          const prev = state.cullHistory.pop();
+          if (prev) { await libPut(prev.snapshot); state.cullIndex = prev.index; await renderLibrary(); renderCull(); }
+          return;
+        }
+        const p = items[state.cullIndex];
+        state.cullHistory.push({ index: state.cullIndex, snapshot: { ...p } });
+        if (action === 'keep') p.kept = true;
+        else if (action === 'discard') p.kept = false;
+        else if (action === 'star') p.starred = !p.starred;
+        await libPut(p);
+        await renderLibrary();
+        if (action === 'keep' || action === 'discard') state.cullIndex = Math.min(items.length - 1, state.cullIndex + 1);
+        renderCull();
+      }
 
       function mulberry32(seed) {
         let a = seed >>> 0;
@@ -606,8 +808,7 @@
         if (!state.soundOn || !CONFIG.flags.sound) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
           osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
           gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
@@ -625,24 +826,18 @@
         const now = performance.now();
         if (now - state.lastSpokenAt < 2600) return;
         state.lastSpokenAt = now;
-        try {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(msg);
-          u.rate = 1.05;
-          speechSynthesis.speak(u);
-        } catch {}
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(msg); u.rate = 1.05; speechSynthesis.speak(u); } catch {}
       }
 
-      /* 3 Animated Demo Scenes: Golden Hour Coast, Dusk City Neon, Warm Window Cafe */
+      /* 3 Animated Demo Scenes */
       function drawDemoScene(ctx, w, h, sceneIndex, t) {
         const idx = Math.abs(sceneIndex) % 3;
         if (idx === 0) {
           const g = ctx.createLinearGradient(0, 0, 0, h);
           g.addColorStop(0, '#1B2A49'); g.addColorStop(0.54, '#F29F67'); g.addColorStop(1, '#1A2438');
           ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-          const sunX = w * (0.62 + Math.sin(t * 0.0005) * 0.04);
           ctx.fillStyle = '#FFE29A';
-          ctx.beginPath(); ctx.arc(sunX, h * 0.42, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(w * (0.62 + Math.sin(t * 0.0005) * 0.04), h * 0.42, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#121016';
           ctx.beginPath(); ctx.moveTo(0, h * 0.68); ctx.lineTo(w * 0.35, h * 0.54); ctx.lineTo(w * 0.72, h * 0.64); ctx.lineTo(w, h * 0.58); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
         } else if (idx === 1) {
@@ -663,46 +858,33 @@
         }
       }
 
-      /* Analysis Helpers */
+      /* Analysis & Composition Engine */
       function computeNoiseEstimate(data, iw, ih) {
         let sum = 0, count = 0;
-        for (let y = 1; y < ih - 1; y += 3) {
-          for (let x = 1; x < iw - 1; x += 3) {
-            const i = (y * iw + x) * 4;
-            const iR = (y * iw + (x + 1)) * 4;
-            const iD = ((y + 1) * iw + x) * 4;
-            sum += (Math.abs(data[i] - data[iR]) + Math.abs(data[i] - data[iD])) * 0.5;
-            count++;
-          }
+        for (let y = 1; y < ih - 1; y += 3) for (let x = 1; x < iw - 1; x += 3) {
+          const i = (y * iw + x) * 4;
+          sum += (Math.abs(data[i] - data[(y * iw + x + 1) * 4]) + Math.abs(data[i] - data[((y + 1) * iw + x) * 4])) * 0.5;
+          count++;
         }
         return count ? (sum / count) / 255 : 0;
       }
       function computeSymmetryScore(data, iw, ih) {
-        let diffSum = 0, count = 0;
-        const half = Math.floor(iw / 2);
-        for (let y = 0; y < ih; y += 2) {
-          for (let x = 0; x < half; x += 2) {
-            const iL = (y * iw + x) * 4, iR = (y * iw + (iw - 1 - x)) * 4;
-            const lL = 0.299 * data[iL] + 0.587 * data[iL + 1] + 0.114 * data[iL + 2];
-            const lR = 0.299 * data[iR] + 0.587 * data[iR + 1] + 0.114 * data[iR + 2];
-            diffSum += Math.abs(lL - lR) / 255; count++;
-          }
+        let diffSum = 0, count = 0; const half = Math.floor(iw / 2);
+        for (let y = 0; y < ih; y += 2) for (let x = 0; x < half; x += 2) {
+          const iL = (y * iw + x) * 4, iR = (y * iw + (iw - 1 - x)) * 4;
+          diffSum += Math.abs((0.299 * data[iL] + 0.587 * data[iL + 1] + 0.114 * data[iL + 2]) - (0.299 * data[iR] + 0.587 * data[iR + 1] + 0.114 * data[iR + 2])) / 255;
+          count++;
         }
         return count ? Math.max(0, 1 - (diffSum / count) * 2.5) : 0;
       }
       function classifyLighting(data, iw, ih) {
         let lumSum = 0, count = 0;
-        for (let y = 0; y < ih; y += 2) {
-          for (let x = 0; x < iw; x += 2) {
-            const i = (y * iw + x) * 4;
-            lumSum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
-            count++;
-          }
+        for (let y = 0; y < ih; y += 2) for (let x = 0; x < iw; x += 2) {
+          const i = (y * iw + x) * 4;
+          lumSum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255; count++;
         }
         const mean = count ? lumSum / count : 0.5;
-        if (mean < 0.24) return 'low-light';
-        if (mean > 0.78) return 'high-key';
-        return 'balanced';
+        return mean < 0.24 ? 'low-light' : mean > 0.78 ? 'high-key' : 'balanced';
       }
       function detectHorizonRow(data, iw, ih) {
         let bestRow = Math.floor(ih * 0.5), bestGrad = -1;
@@ -710,9 +892,7 @@
           let g = 0;
           for (let x = 0; x < iw; x += 4) {
             const iU = ((y - 2) * iw + x) * 4, iD = ((y + 2) * iw + x) * 4;
-            const lU = 0.299 * data[iU] + 0.587 * data[iU + 1] + 0.114 * data[iU + 2];
-            const lD = 0.299 * data[iD] + 0.587 * data[iD + 1] + 0.114 * data[iD + 2];
-            g += Math.abs(lD - lU);
+            g += Math.abs((0.299 * data[iD] + 0.587 * data[iD + 1] + 0.114 * data[iD + 2]) - (0.299 * data[iU] + 0.587 * data[iU + 1] + 0.114 * data[iU + 2]));
           }
           if (g > bestGrad) { bestGrad = g; bestRow = y; }
         }
@@ -725,77 +905,52 @@
         const union = a.w * a.h + b.w * b.h - inter;
         return union > 0 ? inter / union : 0;
       }
-
-      /* Composition Engine */
       function scoreCandidate(data, iw, ih, box) {
         const x0 = Math.max(0, Math.floor(box.x * iw)), y0 = Math.max(0, Math.floor(box.y * ih));
         const x1 = Math.min(iw - 1, Math.floor((box.x + box.w) * iw)), y1 = Math.min(ih - 1, Math.floor((box.y + box.h) * ih));
         let count = 0, lumSum = 0, lumSq = 0, satSum = 0, edgeSum = 0;
-        for (let y = y0; y < y1; y += 2) {
-          for (let x = x0; x < x1; x += 2) {
-            const i = (y * iw + x) * 4;
-            const r = data[i], g = data[i + 1], b = data[i + 2];
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            satSum += mx > 0 ? (mx - mn) / mx : 0;
-            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-            lumSum += lum; lumSq += lum * lum;
-            if (x > 0 && x < iw - 1 && y > 0 && y < ih - 1) {
-              edgeSum += Math.abs(data[(y * iw + x + 1) * 4] - data[(y * iw + x - 1) * 4]) / 255;
-            }
-            count++;
-          }
+        for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) {
+          const i = (y * iw + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          satSum += mx > 0 ? (mx - mn) / mx : 0;
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          lumSum += lum; lumSq += lum * lum;
+          if (x > 0 && x < iw - 1 && y > 0 && y < ih - 1) edgeSum += Math.abs(data[(y * iw + x + 1) * 4] - data[(y * iw + x - 1) * 4]) / 255;
+          count++;
         }
         if (!count) return 0;
-        const meanLum = lumSum / count;
-        const stdLum = Math.sqrt(Math.max(0, lumSq / count - meanLum * meanLum));
-        const saliency = Math.min(1, (satSum / count) * 2.2);
-        const contrast = Math.min(1, stdLum * 2.8);
-        const edge = Math.min(1, (edgeSum / count) * 4.0);
-        const exposure = Math.max(0, 1 - Math.abs(meanLum - 0.5) * 2.2);
+        const meanLum = lumSum / count, stdLum = Math.sqrt(Math.max(0, lumSq / count - meanLum * meanLum));
+        const saliency = Math.min(1, (satSum / count) * 2.2), contrast = Math.min(1, stdLum * 2.8);
+        const edge = Math.min(1, (edgeSum / count) * 4.0), exposure = Math.max(0, 1 - Math.abs(meanLum - 0.5) * 2.2);
         const cx = box.x + box.w * 0.5, cy = box.y + box.h * 0.5;
         let minDist = 1;
         for (const [gx, gy] of [[0.382, 0.382], [0.618, 0.382], [0.382, 0.618], [0.618, 0.618]]) {
-          const d = Math.hypot(cx - gx, cy - gy);
-          if (d < minDist) minDist = d;
+          const d = Math.hypot(cx - gx, cy - gy); if (d < minDist) minDist = d;
         }
-        const golden = Math.max(0, 1 - minDist * 2.0);
-        const w = CONFIG.weights;
+        const golden = Math.max(0, 1 - minDist * 2.0), w = CONFIG.weights;
         return Math.round(Math.max(0, Math.min(100, (w.saliency * saliency + w.golden * golden + w.contrast * contrast + w.edge * edge + w.exposure * exposure) * 100)));
       }
       function findAllCandidates(imageData, ratioKey) {
-        const iw = imageData.width, ih = imageData.height, data = imageData.data;
-        const targetRatio = RATIOS[ratioKey] || 0.75;
-        const out = [];
+        const iw = imageData.width, ih = imageData.height, data = imageData.data, targetRatio = RATIOS[ratioKey] || 0.75, out = [];
         for (const s of [0.62, 0.78, 0.90]) {
           let bw, bh;
           if (iw / ih > targetRatio) { bh = s; bw = Math.min(1, (bh * ih * targetRatio) / iw); }
           else { bw = s; bh = Math.min(1, (bw * iw / targetRatio) / ih); }
-          for (let iy = 0; iy <= 4; iy++) {
-            for (let ix = 0; ix <= 4; ix++) {
-              const x = (1 - bw) * (ix / 4), y = (1 - bh) * (iy / 4);
-              const box = { x, y, w: bw, h: bh };
-              out.push({ ...box, score: scoreCandidate(data, iw, ih, box) });
-            }
+          for (let iy = 0; iy <= 4; iy++) for (let ix = 0; ix <= 4; ix++) {
+            const box = { x: (1 - bw) * (ix / 4), y: (1 - bh) * (iy / 4), w: bw, h: bh };
+            out.push({ ...box, score: scoreCandidate(data, iw, ih, box) });
           }
         }
         return out.sort((a, b) => b.score - a.score);
       }
-      function findBestCrop(imageData, ratioKey) {
-        return findAllCandidates(imageData, ratioKey)[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
-      }
+      function findBestCrop(imageData, ratioKey) { return findAllCandidates(imageData, ratioKey)[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 }; }
       function findTopDistinctSpots(imageData, ratioKey, count = 3) {
-        const sorted = findAllCandidates(imageData, ratioKey);
-        const picks = [];
-        for (const c of sorted) {
-          if (picks.every((p) => boxIoU(p, c) < 0.55)) {
-            picks.push(c);
-            if (picks.length >= count) break;
-          }
-        }
+        const sorted = findAllCandidates(imageData, ratioKey), picks = [];
+        for (const c of sorted) { if (picks.every((p) => boxIoU(p, c) < 0.55)) { picks.push(c); if (picks.length >= count) break; } }
         return picks;
       }
 
-      /* Physics & Coach */
+      /* Physics, Overlay & Main Loop */
       function stepPhysics(dt) {
         const alpha = 1 - Math.exp(-CONFIG.springStiffness * Math.max(0, Math.min(0.05, dt)));
         state.smooth.x += (state.target.x - state.smooth.x) * alpha;
@@ -813,26 +968,16 @@
       }
       function updateCoach(now) {
         const msg = getCoachMessage(state.target, state.bestScore, state.phase);
-        if (now - state.lastCoachAt >= CONFIG.coachMinDisplayMs || state.phase === 'LOCKED') {
-          state.lastCoachMsg = msg;
-          state.lastCoachAt = now;
-        }
+        if (now - state.lastCoachAt >= CONFIG.coachMinDisplayMs || state.phase === 'LOCKED') { state.lastCoachMsg = msg; state.lastCoachAt = now; }
         $('coach-text').textContent = state.lastCoachMsg;
         const locked = state.phase === 'LOCKED';
         $('coach-pill').classList.toggle('locked', locked);
         $('shutter-btn').classList.toggle('locked', locked);
         $('score-arc').setAttribute('stroke-dashoffset', String(219.9 * (1 - Math.max(0, Math.min(100, state.bestScore)) / 100)));
-        if (state.friendMode) {
-          $('friend-banner').textContent = locked ? 'PERFECT!' : state.lastCoachMsg.toUpperCase();
-          speakCue(state.lastCoachMsg);
-        }
+        if (state.friendMode) { $('friend-banner').textContent = locked ? 'PERFECT!' : state.lastCoachMsg.toUpperCase(); speakCue(state.lastCoachMsg); }
       }
-
-      /* Render Overlay (Target box, Top-3 spots, Grid, Pose SVG) */
       function renderOverlay() {
-        const w = overlay.width, h = overlay.height;
-        overlayCtx.clearRect(0, 0, w, h);
-
+        const w = overlay.width, h = overlay.height; overlayCtx.clearRect(0, 0, w, h);
         if (state.gridOn) {
           overlayCtx.strokeStyle = 'rgba(255,255,255,0.22)'; overlayCtx.lineWidth = 1;
           for (let i = 1; i <= 2; i++) {
@@ -840,8 +985,6 @@
             overlayCtx.beginPath(); overlayCtx.moveTo(0, h * i / 3); overlayCtx.lineTo(w, h * i / 3); overlayCtx.stroke();
           }
         }
-
-        // Top-3 numbered spots
         state.spots.slice(0, 3).forEach((sp, idx) => {
           const sx = (sp.x + sp.w * 0.5) * w, sy = (sp.y + sp.h * 0.5) * h;
           overlayCtx.fillStyle = idx === 0 ? 'rgba(255,212,0,0.9)' : 'rgba(20,20,24,0.8)';
@@ -850,9 +993,7 @@
           overlayCtx.font = 'bold 10px sans-serif'; overlayCtx.textAlign = 'center'; overlayCtx.textBaseline = 'middle';
           overlayCtx.fillText(String(idx + 1), sx, sy + 0.5);
         });
-
-        const b = state.smooth;
-        const rx = b.x * w, ry = b.y * h, rw = b.w * w, rh = b.h * h;
+        const b = state.smooth, rx = b.x * w, ry = b.y * h, rw = b.w * w, rh = b.h * h;
         const c = Math.max(16, Math.min(30, Math.min(rw, rh) * 0.16));
         overlayCtx.strokeStyle = state.phase === 'LOCKED' ? '#3AD29F' : '#FFD400';
         overlayCtx.lineWidth = 3; overlayCtx.lineCap = 'round';
@@ -862,66 +1003,40 @@
         overlayCtx.moveTo(rx + rw, ry + rh - c); overlayCtx.lineTo(rx + rw, ry + rh); overlayCtx.lineTo(rx + rw - c, ry + rh);
         overlayCtx.moveTo(rx + c, ry + rh); overlayCtx.lineTo(rx, ry + rh); overlayCtx.lineTo(rx, ry + rh - c);
         overlayCtx.stroke();
-
-        // Pose silhouette ghost overlay
         if (state.activePose) {
-          overlayCtx.save();
-          overlayCtx.translate(rx, ry);
-          overlayCtx.scale(rw / 100, rh / 100);
-          overlayCtx.strokeStyle = 'rgba(255,212,0,0.48)';
-          overlayCtx.lineWidth = 2.4;
-          overlayCtx.lineCap = 'round';
-          overlayCtx.lineJoin = 'round';
-          overlayCtx.stroke(new Path2D(state.activePose.d));
-          overlayCtx.restore();
+          overlayCtx.save(); overlayCtx.translate(rx, ry); overlayCtx.scale(rw / 100, rh / 100);
+          overlayCtx.strokeStyle = 'rgba(255,212,0,0.48)'; overlayCtx.lineWidth = 2.4;
+          overlayCtx.lineCap = 'round'; overlayCtx.lineJoin = 'round';
+          overlayCtx.stroke(new Path2D(state.activePose.d)); overlayCtx.restore();
         }
       }
-
       function renderPolaroid(src) {
         try {
-          const b = state.smooth;
-          const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+          const b = state.smooth, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
           polaroidCtx.drawImage(src, b.x * sw, b.y * sh, b.w * sw, b.h * sh, 0, 0, polaroidCanvas.width, polaroidCanvas.height);
         } catch {}
       }
-
       function updateSweep(now, score) {
         if (!state.sweepActive) return;
         state.sweepSamples.push(score);
-        const elapsed = now - state.sweepStartAt;
         const sc = $('sweep-canvas'), sctx = sc.getContext('2d');
         sctx.clearRect(0, 0, sc.width, sc.height);
-        const n = Math.max(1, state.sweepSamples.length);
-        const bw = sc.width / Math.max(20, n);
+        const bw = sc.width / Math.max(20, state.sweepSamples.length);
         state.sweepSamples.forEach((v, i) => {
           sctx.fillStyle = v >= CONFIG.lockScoreThreshold ? '#3AD29F' : '#FFD400';
           sctx.fillRect(i * bw, sc.height * (1 - v / 100), Math.max(1, bw - 1), sc.height * (v / 100));
         });
-        if (elapsed >= 4000) {
-          const best = Math.max(...state.sweepSamples);
-          $('sweep-status').textContent = `Best view score: ${best} (tap Done)`;
-          state.sweepActive = false;
-        }
+        if (now - state.sweepStartAt >= 4000) { $('sweep-status').textContent = `Best view score: ${Math.max(...state.sweepSamples)} (tap Done)`; state.sweepActive = false; }
       }
-
       function resizeCanvases() {
-        const rect = $('stage').getBoundingClientRect();
-        const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
-        if (demoCanvas.width !== w || demoCanvas.height !== h) {
-          demoCanvas.width = w; demoCanvas.height = h;
-          overlay.width = w; overlay.height = h;
-        }
+        const r = $('stage').getBoundingClientRect();
+        const w = Math.max(1, Math.floor(r.width)), h = Math.max(1, Math.floor(r.height));
+        if (demoCanvas.width !== w || demoCanvas.height !== h) { demoCanvas.width = w; demoCanvas.height = h; overlay.width = w; overlay.height = h; }
       }
-
       function tick(now) {
-        const dt = (now - state.lastFrameAt) / 1000;
-        state.lastFrameAt = now;
+        const dt = (now - state.lastFrameAt) / 1000; state.lastFrameAt = now;
         resizeCanvases();
-
-        if (state.mode === 'demo') {
-          drawDemoScene(demoCtx, demoCanvas.width, demoCanvas.height, state.demoScene, now);
-        }
-
+        if (state.mode === 'demo') drawDemoScene(demoCtx, demoCanvas.width, demoCanvas.height, state.demoScene, now);
         const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
         if (now - state.lastAnalysisAt >= CONFIG.analysisIntervalMs && state.phase !== 'MANUAL') {
           state.lastAnalysisAt = now;
@@ -933,11 +1048,9 @@
             const best = spots[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
             const light = classifyLighting(imgData.data, CONFIG.analysisWidth, CONFIG.analysisHeight);
             $('light-pill').textContent = `Light: ${light}`;
-            state.reasons = [`Golden point balance`, `Lighting: ${light}`, `Score: ${best.score}/100`];
-
+            state.reasons = ['Golden point balance', `Lighting: ${light}`, `Score: ${best.score}/100`];
             if (best.score >= state.bestScore + CONFIG.hysteresisMargin || state.phase === 'HUNTING') {
-              state.target = { x: best.x, y: best.y, w: best.w, h: best.h };
-              state.bestScore = best.score;
+              state.target = { x: best.x, y: best.y, w: best.w, h: best.h }; state.bestScore = best.score;
             }
             if (best.score >= CONFIG.lockScoreThreshold) {
               if (state.phase === 'HUNTING') { state.phase = 'LOCKING'; state.lockStart = now; }
@@ -949,28 +1062,17 @@
             updateSweep(now, best.score);
           } catch {}
         }
-
-        stepPhysics(dt);
-        renderOverlay();
-        renderPolaroid(src);
-        updateCoach(now);
+        stepPhysics(dt); renderOverlay(); renderPolaroid(src); updateCoach(now);
         requestAnimationFrame(tick);
       }
 
-      /* Camera Lifecycle */
-      function stopCamera() {
-        if (state.stream) { state.stream.getTracks().forEach((t) => t.stop()); state.stream = null; }
-      }
+      /* Camera & Capture */
+      function stopCamera() { if (state.stream) { state.stream.getTracks().forEach((t) => t.stop()); state.stream = null; } }
       async function startCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          $('coach-text').textContent = 'Camera unavailable — using DEMO mode'; return;
-        }
+        if (!navigator.mediaDevices?.getUserMedia) { $('coach-text').textContent = 'Camera unavailable — using DEMO mode'; return; }
         stopCamera();
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
-            audio: false
-          });
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
           state.stream = stream; video.srcObject = stream; await video.play();
           state.mode = 'live'; video.classList.remove('hidden'); demoCanvas.classList.add('hidden');
           $('mode-badge').textContent = 'LIVE'; $('source-btn').textContent = 'Demo';
@@ -981,7 +1083,6 @@
       }
       window.frameOnAppResume = function () { if (state.mode === 'live') startCamera(); };
 
-      /* Capture & Editor (A4) */
       function performCapture() {
         playTone(420, 0.08);
         const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
@@ -992,12 +1093,18 @@
         $('photo-report').textContent = `Score: ${state.bestScore} · ${state.ratioKey} · ${state.zoom}x`;
         $('editor').classList.remove('hidden');
         renderPreview();
+        if (CONFIG.flags.autoSave) {
+          libPut({
+            id: 'cap-' + Date.now(), ts: Date.now(), dataUrl: c.toDataURL('image/jpeg', 0.85),
+            score: state.bestScore, ratio: state.ratioKey, zoom: state.zoom,
+            look: state.look, frame: state.frameStyle, kept: null, starred: false, source: 'capture', note: ''
+          });
+        }
       }
       function capturePhoto() {
         if (state.timerSec <= 0) { performCapture(); return; }
         let rem = state.timerSec;
-        $('countdown-overlay').textContent = String(rem);
-        $('countdown-overlay').classList.remove('hidden');
+        $('countdown-overlay').textContent = String(rem); $('countdown-overlay').classList.remove('hidden');
         const iv = setInterval(() => {
           rem--;
           if (rem <= 0) { clearInterval(iv); $('countdown-overlay').classList.add('hidden'); performCapture(); }
@@ -1013,41 +1120,30 @@
         const sh = state.cropMode === 'framed' ? Math.floor(box.h * src.height) : src.height;
         const scale = (sw * sh) > CONFIG.maxCanvasPixels ? Math.sqrt(CONFIG.maxCanvasPixels / (sw * sh)) : 1;
         const iw = Math.max(1, Math.floor(sw * scale)), ih = Math.max(1, Math.floor(sh * scale));
-
         const pad = state.frameStyle === 'plain' ? 0 : Math.floor(iw * 0.05);
         const bottomPad = state.frameStyle === 'specs' ? Math.floor(iw * 0.11) : pad;
-        previewCanvas.width = iw + pad * 2;
-        previewCanvas.height = ih + pad + bottomPad;
-
+        previewCanvas.width = iw + pad * 2; previewCanvas.height = ih + pad + bottomPad;
         if (state.frameStyle !== 'plain') {
           previewCtx.fillStyle = state.frameStyle === 'black' ? '#0A0A0C' : state.frameStyle === 'paper' ? '#F2ECE1' : '#FFFFFF';
           previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
         }
-
         const look = LOOKS[state.look] || LOOKS.raw;
         previewCtx.filter = `brightness(${100 + state.adj.exp}%) contrast(${100 + state.adj.con + look.contrast}%) saturate(${Math.max(0, 100 + state.adj.sat + look.sat)}%) sepia(${Math.max(0, (state.adj.warm + look.warm) * 0.6)}%)`;
         previewCtx.drawImage(src, sx, sy, sw, sh, pad, pad, iw, ih);
         previewCtx.filter = 'none';
-
         if (look.dateStamp || state.digiMode) {
-          const d = new Date();
-          const stamp = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
+          const d = new Date(), stamp = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
           previewCtx.font = `bold ${Math.max(13, Math.floor(iw * 0.04))}px ui-monospace, monospace`;
-          previewCtx.fillStyle = '#FF9C38';
-          previewCtx.fillText(stamp, pad + iw - previewCtx.measureText(stamp).width - 14, pad + ih - 14);
+          previewCtx.fillStyle = '#FF9C38'; previewCtx.fillText(stamp, pad + iw - previewCtx.measureText(stamp).width - 14, pad + ih - 14);
         }
         if (state.frameStyle === 'specs') {
-          previewCtx.fillStyle = '#141418';
-          previewCtx.font = `bold ${Math.max(11, Math.floor(iw * 0.032))}px ui-monospace, monospace`;
-          const specText = `FRAME · ${state.ratioKey} · ${state.zoom}x · ${state.look.toUpperCase()} · SCORE ${state.captured.score}`;
-          previewCtx.fillText(specText, pad, pad + ih + Math.floor(bottomPad * 0.6));
+          previewCtx.fillStyle = '#141418'; previewCtx.font = `bold ${Math.max(11, Math.floor(iw * 0.032))}px ui-monospace, monospace`;
+          previewCtx.fillText(`FRAME · ${state.ratioKey} · ${state.zoom}x · ${state.look.toUpperCase()} · SCORE ${state.captured.score}`, pad, pad + ih + Math.floor(bottomPad * 0.6));
         }
       }
 
-      /* Part 0D: Feedback & Learn My Style */
-      function loadFeedback() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.feedback) || '[]'); } catch { return []; }
-      }
+      /* Feedback & Style (0D) */
+      function loadFeedback() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.feedback) || '[]'); } catch { return []; } }
       function saveFeedback(vote) {
         if (!CONFIG.flags.feedback) return;
         try {
@@ -1063,18 +1159,14 @@
         const list = loadFeedback();
         if (!state.learnStyle || list.length < 3) {
           CONFIG.weights = { ...DEFAULT_WEIGHTS };
-          $('style-delta-view').textContent = state.learnStyle
-            ? `Active weights: default (need ≥3 votes, have ${list.length})`
-            : 'Active weights: default';
+          $('style-delta-view').textContent = state.learnStyle ? `Active weights: default (need ≥3 votes, have ${list.length})` : 'Active weights: default';
           return;
         }
-        const ups = list.filter((x) => x.vote === 'up').length;
-        const nudge = ((ups / list.length) - 0.5) * 0.06;
+        const ups = list.filter((x) => x.vote === 'up').length, nudge = ((ups / list.length) - 0.5) * 0.06;
         const w = {
           saliency: Math.max(0.20, Math.min(0.45, DEFAULT_WEIGHTS.saliency + nudge)),
           golden: Math.max(0.15, Math.min(0.35, DEFAULT_WEIGHTS.golden - nudge * 0.5)),
-          contrast: DEFAULT_WEIGHTS.contrast,
-          edge: DEFAULT_WEIGHTS.edge,
+          contrast: DEFAULT_WEIGHTS.contrast, edge: DEFAULT_WEIGHTS.edge,
           exposure: Math.max(0.05, Math.min(0.20, DEFAULT_WEIGHTS.exposure - nudge * 0.5))
         };
         const sum = w.saliency + w.golden + w.contrast + w.edge + w.exposure;
@@ -1083,91 +1175,56 @@
         $('style-delta-view').textContent = `Learned (${list.length} votes): sal=${w.saliency.toFixed(2)} gold=${w.golden.toFixed(2)} con=${w.contrast.toFixed(2)}`;
       }
       function renderFeedbackStats() {
-        const list = loadFeedback();
-        const ups = list.filter((x) => x.vote === 'up');
-        const downs = list.filter((x) => x.vote === 'down');
-        $('stat-total').textContent = String(list.length);
-        $('stat-up').textContent = String(ups.length);
-        $('stat-down').textContent = String(downs.length);
+        const list = loadFeedback(), ups = list.filter((x) => x.vote === 'up'), downs = list.filter((x) => x.vote === 'down');
+        $('stat-total').textContent = String(list.length); $('stat-up').textContent = String(ups.length); $('stat-down').textContent = String(downs.length);
         $('stat-avg-up').textContent = ups.length ? (ups.reduce((a, b) => a + (b.score || 0), 0) / ups.length).toFixed(1) : '—';
         if (!list.length) { $('feedback-breakdown').textContent = 'No feedback recorded yet.'; return; }
         const byRatio = {};
-        for (const item of list) {
-          byRatio[item.ratio] = byRatio[item.ratio] || { up: 0, down: 0 };
-          byRatio[item.ratio][item.vote === 'up' ? 'up' : 'down']++;
-        }
+        for (const item of list) { byRatio[item.ratio] = byRatio[item.ratio] || { up: 0, down: 0 }; byRatio[item.ratio][item.vote === 'up' ? 'up' : 'down']++; }
         $('feedback-breakdown').textContent = Object.entries(byRatio).map(([r, v]) => `ratio ${r}: 👍 ${v.up} / 👎 ${v.down}`).join('\n');
       }
 
-      /* Part 0B: Full ?test=1 Verification Suite */
+      /* Part 0B Tests */
       function runPart0Tests() {
         const lines = []; let passed = 0, failed = 0;
         const ok = (name, pass, detail) => { if (pass) passed++; else failed++; lines.push(`${pass ? 'PASS' : 'FAIL'}  ${name}  (${detail})`); };
-        const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
-        const tctx = tc.getContext('2d');
-
-        tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120);
-        const uImg = tctx.getImageData(0, 0, 160, 120);
+        const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120; const tctx = tc.getContext('2d');
+        tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120); const uImg = tctx.getImageData(0, 0, 160, 120);
         ok('uniform-exposure-finite', Number.isFinite(scoreCandidate(uImg.data, 160, 120, { x: 0.1, y: 0.1, w: 0.5, h: 0.5 })), 'finite');
-
-        tctx.fillStyle = '#202020'; tctx.fillRect(0, 0, 160, 120);
-        tctx.fillStyle = '#FF3300'; tctx.fillRect(96, 40, 28, 28);
+        tctx.fillStyle = '#202020'; tctx.fillRect(0, 0, 160, 120); tctx.fillStyle = '#FF3300'; tctx.fillRect(96, 40, 28, 28);
         const bestSal = findBestCrop(tctx.getImageData(0, 0, 160, 120), '3:4');
         ok('saliency-box-contains-target', bestSal.x <= 0.65 && bestSal.x + bestSal.w >= 0.60, `x=${bestSal.x.toFixed(2)}`);
         ok('crop-in-bounds', bestSal.x >= 0 && bestSal.y >= 0 && bestSal.x + bestSal.w <= 1.001 && bestSal.y + bestSal.h <= 1.001, 'bounded');
-
         for (const frac of [0.33, 0.50, 0.67]) {
           tctx.fillStyle = '#DDEEFF'; tctx.fillRect(0, 0, 160, Math.floor(120 * frac));
           tctx.fillStyle = '#111111'; tctx.fillRect(0, Math.floor(120 * frac), 160, 120);
           const det = detectHorizonRow(tctx.getImageData(0, 0, 160, 120).data, 160, 120);
           ok(`horizon-detect-${Math.round(frac * 100)}pct`, Math.abs(det - frac) < 0.08, `det=${(det * 100).toFixed(1)}%`);
         }
-
-        tctx.fillStyle = '#121212'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-low-light', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'low-light', 'dark');
-        tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-balanced', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'balanced', 'mid');
-        tctx.fillStyle = '#EFEFEF'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-high-key', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'high-key', 'bright');
-
-        tctx.fillStyle = '#111'; tctx.fillRect(0, 0, 160, 120);
-        tctx.fillStyle = '#EEE'; tctx.fillRect(60, 20, 40, 80);
-        const sym = computeSymmetryScore(tctx.getImageData(0, 0, 160, 120).data, 160, 120);
-        ok('symmetry-high-on-centered', sym > 0.9, `sym=${sym.toFixed(3)}`);
-
-        const rng = mulberry32(42);
-        const noisy = new Uint8ClampedArray(uImg.data);
+        tctx.fillStyle = '#121212'; tctx.fillRect(0, 0, 160, 120); ok('lighting-low-light', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'low-light', 'dark');
+        tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120); ok('lighting-balanced', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'balanced', 'mid');
+        tctx.fillStyle = '#EFEFEF'; tctx.fillRect(0, 0, 160, 120); ok('lighting-high-key', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'high-key', 'bright');
+        tctx.fillStyle = '#111'; tctx.fillRect(0, 0, 160, 120); tctx.fillStyle = '#EEE'; tctx.fillRect(60, 20, 40, 80);
+        ok('symmetry-high-on-centered', computeSymmetryScore(tctx.getImageData(0, 0, 160, 120).data, 160, 120) > 0.9, 'ok');
+        const rng = mulberry32(42), noisy = new Uint8ClampedArray(uImg.data);
         for (let i = 0; i < noisy.length; i += 4) { const n = Math.floor(rng() * 255); noisy[i] = noisy[i + 1] = noisy[i + 2] = n; }
         ok('noise-estimate-monotonic', computeNoiseEstimate(noisy, 160, 120) > computeNoiseEstimate(uImg.data, 160, 120) + 0.15, 'ok');
-
-        drawDemoScene(tctx, 160, 120, 0, 0);
-        const demoImg = tctx.getImageData(0, 0, 160, 120);
-        const spots = findTopDistinctSpots(demoImg, '3:4', 3);
-        let distinct = true;
+        drawDemoScene(tctx, 160, 120, 0, 0); const demoImg = tctx.getImageData(0, 0, 160, 120);
+        const spots = findTopDistinctSpots(demoImg, '3:4', 3); let distinct = true;
         for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) if (boxIoU(spots[i], spots[j]) >= 0.55) distinct = false;
         ok('top-3-distinct-spots', spots.length >= 2 && distinct, `n=${spots.length}`);
-
         ok('coach-locked-copy', getCoachMessage({ x: 0.2, y: 0.2, w: 0.5, h: 0.5 }, 88, 'LOCKED').includes('Hold still'), 'LOCKED');
         ok('coach-manual-copy', getCoachMessage({ x: 0.2, y: 0.2, w: 0.5, h: 0.5 }, 60, 'MANUAL').includes('Manual'), 'MANUAL');
-
         const prng = mulberry32(1337); let propOk = true;
-        for (let i = 0; i < 200; i++) {
-          const sc = scoreCandidate(demoImg.data, 160, 120, { x: prng() * 0.5, y: prng() * 0.5, w: 0.1 + prng() * 0.4, h: 0.1 + prng() * 0.4 });
-          if (!Number.isFinite(sc) || sc < 0 || sc > 100) propOk = false;
-        }
+        for (let i = 0; i < 200; i++) { const sc = scoreCandidate(demoImg.data, 160, 120, { x: prng() * 0.5, y: prng() * 0.5, w: 0.1 + prng() * 0.4, h: 0.1 + prng() * 0.4 }); if (!Number.isFinite(sc) || sc < 0 || sc > 100) propOk = false; }
         ok('property-200-seeded-scores', propOk, '200/200');
-
-        const times = [];
-        for (let i = 0; i < 200; i++) { const t0 = performance.now(); findBestCrop(demoImg, '3:4'); times.push(performance.now() - t0); }
-        times.sort((a, b) => a - b);
-        ok('perf-200-runs-p95-under-20ms', times[190] < 20, `p50=${times[100].toFixed(2)}ms p95=${times[190].toFixed(2)}ms`);
-
+        const times = []; for (let i = 0; i < 200; i++) { const t0 = performance.now(); findBestCrop(demoImg, '3:4'); times.push(performance.now() - t0); }
+        times.sort((a, b) => a - b); ok('perf-200-runs-p95-under-20ms', times[190] < 20, `p50=${times[100].toFixed(2)}ms p95=${times[190].toFixed(2)}ms`);
         $('test-summary').innerHTML = `<span class="${failed === 0 ? 'pass' : 'fail'}">${passed} PASSED</span> · <span class="${failed ? 'fail' : 'pass'}">${failed} FAILED</span>`;
-        $('test-output').textContent = lines.join('\n');
-        $('test-panel').classList.remove('hidden');
+        $('test-output').textContent = lines.join('\n'); $('test-panel').classList.remove('hidden');
       }
 
-      /* Part 0C: ?bench=1 */
+      /* Part 0C Bench */
       function renderBenchCanvas() {
         const bc = $('bench-canvas'), bctx = bc.getContext('2d');
         drawDemoScene(bctx, bc.width, bc.height, state.benchScene, 0);
@@ -1177,21 +1234,16 @@
         return best;
       }
       function downloadFile(name, content, type) {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([content], { type }));
-        a.download = name; a.click();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }
 
-      /* Pose Drawer Builder */
+      /* Pose Drawer */
       function renderPoseGrid(cat) {
-        const grid = $('pose-grid');
-        grid.innerHTML = '';
+        const grid = $('pose-grid'); grid.innerHTML = '';
         (POSES[cat] || []).forEach((p) => {
           const btn = document.createElement('button');
-          btn.className = 'pose-btn' + (state.activePose === p ? ' active' : '');
-          btn.type = 'button';
-          btn.textContent = p.name;
+          btn.className = 'pose-btn' + (state.activePose === p ? ' active' : ''); btn.type = 'button'; btn.textContent = p.name;
           btn.addEventListener('click', () => { state.activePose = p; renderPoseGrid(cat); });
           grid.appendChild(btn);
         });
@@ -1205,38 +1257,27 @@
       $('demo-btn').addEventListener('click', () => {
         state.demoScene = (state.demoScene + 1) % 3;
         const prof = [SCENE_PROFILES.landscape, SCENE_PROFILES.street, SCENE_PROFILES.cafe][state.demoScene];
-        $('scene-badge').textContent = prof.label;
-        CONFIG.weights = { ...prof.weights };
-        state.phase = 'HUNTING';
+        $('scene-badge').textContent = prof.label; CONFIG.weights = { ...prof.weights }; state.phase = 'HUNTING';
       });
       $('sweep-btn').addEventListener('click', () => {
         state.sweepActive = true; state.sweepSamples = []; state.sweepStartAt = performance.now();
-        $('sweep-status').textContent = 'Pan left → right (4s)…';
-        $('sweep-bar').classList.remove('hidden');
+        $('sweep-status').textContent = 'Pan left → right (4s)…'; $('sweep-bar').classList.remove('hidden');
       });
       $('sweep-close').addEventListener('click', () => { state.sweepActive = false; $('sweep-bar').classList.add('hidden'); });
       $('pose-btn').addEventListener('click', () => { $('pose-drawer').classList.toggle('hidden'); renderPoseGrid('her'); });
       $('pose-clear').addEventListener('click', () => { state.activePose = null; $('pose-drawer').classList.add('hidden'); });
-      document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((b) => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((x) => x.classList.remove('active'));
-          b.classList.add('active'); renderPoseGrid(b.dataset.pcat);
-        });
-      });
+      document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active'); renderPoseGrid(b.dataset.pcat);
+      }));
       $('friend-btn').addEventListener('click', () => {
-        state.friendMode = !state.friendMode;
-        $('friend-btn').classList.toggle('active', state.friendMode);
-        $('friend-banner').classList.toggle('hidden', !state.friendMode);
+        state.friendMode = !state.friendMode; $('friend-btn').classList.toggle('active', state.friendMode); $('friend-banner').classList.toggle('hidden', !state.friendMode);
       });
       $('digi-btn').addEventListener('click', () => {
-        state.digiMode = !state.digiMode;
-        $('digi-btn').classList.toggle('active', state.digiMode);
-        video.classList.toggle('digi', state.digiMode);
-        demoCanvas.classList.toggle('digi', state.digiMode);
+        state.digiMode = !state.digiMode; $('digi-btn').classList.toggle('active', state.digiMode);
+        video.classList.toggle('digi', state.digiMode); demoCanvas.classList.toggle('digi', state.digiMode);
       });
-      $('why-btn').addEventListener('click', () => {
-        $('coach-text').textContent = state.reasons.join(' · ') || 'Framing on golden point';
-      });
+      $('why-btn').addEventListener('click', () => { $('coach-text').textContent = state.reasons.join(' · ') || 'Framing on golden point'; });
       $('grid-btn').addEventListener('click', () => { state.gridOn = !state.gridOn; $('grid-btn').classList.toggle('active', state.gridOn); });
       $('timer-btn').addEventListener('click', () => {
         state.timerSec = state.timerSec === 0 ? 3 : state.timerSec === 3 ? 10 : 0;
@@ -1248,15 +1289,38 @@
       $('close-editor-btn').addEventListener('click', () => $('editor').classList.add('hidden'));
       $('save-btn').addEventListener('click', async () => {
         if (await window.frameNativeSaveOrShare?.(previewCanvas, 'FRAME-' + Date.now() + '.png')) return;
-        try {
-          const a = document.createElement('a'); a.href = previewCanvas.toDataURL('image/png');
-          a.download = 'FRAME-' + Date.now() + '.png'; a.click();
-        } catch {}
+        try { const a = document.createElement('a'); a.href = previewCanvas.toDataURL('image/png'); a.download = 'FRAME-' + Date.now() + '.png'; a.click(); } catch {}
       });
       $('reset-adj-btn').addEventListener('click', () => {
         state.adj = { exp: 0, con: 0, sat: 0, warm: 0 };
-        ['exp', 'con', 'sat', 'warm'].forEach((k) => { $(`sl-${k}`).value = '0'; $(`val-${k}`).textContent = '0'; });
-        renderPreview();
+        ['exp', 'con', 'sat', 'warm'].forEach((k) => { $(`sl-${k}`).value = '0'; $(`val-${k}`).textContent = '0'; }); renderPreview();
+      });
+
+      /* Part 1 Library & Cull UI Wiring */
+      $('lib-btn').addEventListener('click', () => { $('library-panel').classList.remove('hidden'); renderLibrary(); });
+      $('close-lib-btn').addEventListener('click', () => $('library-panel').classList.add('hidden'));
+      $('import-input').addEventListener('change', (e) => { importFiles(e.target.files); e.target.value = ''; });
+      document.querySelectorAll('#lib-filter-row .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#lib-filter-row .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.libFilter = btn.dataset.lfilter; renderLibrary();
+      }));
+      document.querySelectorAll('#lib-sort-row .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#lib-sort-row .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.libSort = btn.dataset.lsort; renderLibrary();
+      }));
+      $('open-cull-btn').addEventListener('click', () => { state.cullIndex = 0; $('cull-panel').classList.remove('hidden'); renderCull(); });
+      $('close-cull-btn').addEventListener('click', () => { $('cull-panel').classList.add('hidden'); renderLibrary(); });
+      $('cull-keep').addEventListener('click', () => cullAction('keep'));
+      $('cull-discard').addEventListener('click', () => cullAction('discard'));
+      $('cull-star').addEventListener('click', () => cullAction('star'));
+      $('cull-undo').addEventListener('click', () => cullAction('undo'));
+      window.addEventListener('keydown', (e) => {
+        if ($('cull-panel').classList.contains('hidden')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'k' || e.key === 'ArrowRight') cullAction('keep');
+        else if (k === 'd' || e.key === 'ArrowLeft') cullAction('discard');
+        else if (k === 's' || e.key === 'ArrowUp') cullAction('star');
+        else if (k === 'z') cullAction('undo');
       });
 
       document.querySelectorAll('#ratio-row .chip').forEach((btn) => btn.addEventListener('click', () => {
@@ -1285,9 +1349,9 @@
       $('fb-up').addEventListener('click', () => saveFeedback('up'));
       $('fb-down').addEventListener('click', () => saveFeedback('down'));
 
-      // Settings toggles
       $('settings-btn').addEventListener('click', () => { renderFeedbackStats(); applyLearnedStyle(); $('settings-panel').classList.remove('hidden'); });
       $('close-settings-btn').addEventListener('click', () => $('settings-panel').classList.add('hidden'));
+      $('toggle-autosave').addEventListener('change', (e) => { CONFIG.flags.autoSave = e.target.checked; });
       $('toggle-haptics').addEventListener('change', (e) => { CONFIG.flags.haptics = e.target.checked; });
       $('toggle-contrast').addEventListener('change', (e) => { document.body.classList.toggle('high-contrast', e.target.checked); });
       $('toggle-lefty').addEventListener('change', (e) => { document.body.classList.toggle('left-handed', e.target.checked); });
@@ -1302,7 +1366,6 @@
         state.learnStyle = false; $('toggle-learn-style').checked = false; applyLearnedStyle(); renderFeedbackStats();
       });
 
-      // Manual drag & double-tap
       let dragging = false;
       overlay.addEventListener('pointerdown', (e) => { dragging = true; state.phase = 'MANUAL'; moveManual(e); });
       overlay.addEventListener('pointermove', (e) => { if (dragging) moveManual(e); });
@@ -1314,18 +1377,11 @@
         state.target.y = Math.max(0, Math.min(1 - state.target.h, (e.clientY - r.top) / r.height - state.target.h / 2));
       }
 
-      // Tilt indicator (DeviceOrientation when available)
       if (window.DeviceOrientationEvent) {
-        window.addEventListener('deviceorientation', (e) => {
-          const tilted = Math.abs(e.gamma || 0) > 8;
-          $('tilt-pill').classList.toggle('hidden', !tilted);
-        });
+        window.addEventListener('deviceorientation', (e) => { $('tilt-pill').classList.toggle('hidden', Math.abs(e.gamma || 0) <= 8); });
       }
-
-      // A2HS dismissible hint
       $('a2hs-dismiss').addEventListener('click', () => $('a2hs-hint').classList.add('hidden'));
 
-      // ?bench=1 wiring
       document.querySelectorAll('#bench-mode-tabs .chip').forEach((btn) => btn.addEventListener('click', () => {
         document.querySelectorAll('#bench-mode-tabs .chip').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
@@ -1342,8 +1398,7 @@
       $('btn-gt-run').addEventListener('click', () => {
         try {
           const items = JSON.parse($('gt-json-input').value || '[]');
-          const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
-          const tctx = tc.getContext('2d');
+          const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120; const tctx = tc.getContext('2d');
           $('gt-output').textContent = items.map((it) => {
             drawDemoScene(tctx, 160, 120, it.scene || 0, 0);
             const pred = findBestCrop(tctx.getImageData(0, 0, 160, 120), it.ratio || '3:4');
@@ -1368,8 +1423,7 @@
         downloadFile('frame-bench-votes.csv', rows.join('\n'), 'text/csv');
       });
       $('btn-ai-export').addEventListener('click', () => {
-        const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
-        const tctx = tc.getContext('2d');
+        const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120; const tctx = tc.getContext('2d');
         $('ai-json-box').value = JSON.stringify([0, 1, 2].map((s) => {
           drawDemoScene(tctx, 160, 120, s, 0);
           return { scene: s, ratio: '3:4', framePred: findBestCrop(tctx.getImageData(0, 0, 160, 120), '3:4'), aiLabel: 'up' };
@@ -1385,24 +1439,20 @@
 
       const params = new URLSearchParams(location.search);
       if (params.get('test') === '1') {
-        $('test-btn').classList.remove('hidden');
-        $('test-btn').addEventListener('click', runPart0Tests);
-        $('rerun-test-btn').addEventListener('click', runPart0Tests);
-        $('close-test-btn').addEventListener('click', () => $('test-panel').classList.add('hidden'));
+        $('test-btn').classList.remove('hidden'); $('test-btn').addEventListener('click', runPart0Tests);
+        $('rerun-test-btn').addEventListener('click', runPart0Tests); $('close-test-btn').addEventListener('click', () => $('test-panel').classList.add('hidden'));
         runPart0Tests();
       }
       if (params.get('bench') === '1') {
         $('bench-btn').classList.remove('hidden');
         $('bench-btn').addEventListener('click', () => { $('bench-panel').classList.remove('hidden'); renderBenchCanvas(); });
         $('close-bench-btn').addEventListener('click', () => $('bench-panel').classList.add('hidden'));
-        $('bench-panel').classList.remove('hidden');
-        renderBenchCanvas();
+        $('bench-panel').classList.remove('hidden'); renderBenchCanvas();
       }
 
       try {
         state.learnStyle = localStorage.getItem(STORAGE_KEYS.learnStyle) === '1';
-        $('toggle-learn-style').checked = state.learnStyle;
-        applyLearnedStyle();
+        $('toggle-learn-style').checked = state.learnStyle; applyLearnedStyle();
       } catch {}
 
       if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost')) {
