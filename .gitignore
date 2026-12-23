@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+tools/node_modules/
+tests/node_modules/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+key.properties
+
+# Build outputs & Native wrappers
+dist/
+build/
+www/
+android/app/build/
+android/.gradle/
+android/build/
+ios/App/Pods/
+ios/App/build/
