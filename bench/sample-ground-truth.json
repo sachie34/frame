@@ -1,0 +1,15 @@
+{
+  "format": "xywh",
+  "normalized": true,
+  "description": "Sample ground-truth crop boxes for ?bench=1 Mode 1. Replace with licensed dataset entries (e.g. GAIC or FCDB).",
+  "samples": {
+    "sample_portrait_01.jpg": {
+      "scene": "portrait",
+      "box": [0.22, 0.08, 0.56, 0.75]
+    },
+    "sample_landscape_01.jpg": {
+      "scene": "landscape",
+      "box": [0.10, 0.20, 0.80, 0.60]
+    }
+  }
+}
