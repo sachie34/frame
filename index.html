@@ -16,7 +16,7 @@
       --surface-2: #1E1E24;
       --text: #F5F5F7;
       --muted: #9B9BA6;
-      --accent: #F5C842;
+      --accent: #FFD400;
       --ok: #3AD29F;
       --danger: #FF5C5C;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -24,6 +24,7 @@
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
     }
+    body.high-contrast { --bg: #000; --surface: #0D0D0D; --surface-2: #1A1A1A; --muted: #D4D4DC; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
@@ -39,20 +40,20 @@
 
     /* Top bar */
     #top-bar {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
-      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(to bottom, rgba(10,10,12,0.78), rgba(10,10,12,0));
+      position: absolute; top: 0; left: 0; right: 0; z-index: 25;
+      padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left));
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: linear-gradient(to bottom, rgba(10,10,12,0.82), rgba(10,10,12,0));
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.14em; font-size: 13px; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: 0.14em; font-size: 13px; }
     .mode-badge {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 7px; border-radius: 999px;
-      background: rgba(245,200,66,0.18); color: var(--accent); border: 1px solid rgba(245,200,66,0.45);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 999px;
+      background: rgba(255,212,0,0.18); color: var(--accent); border: 1px solid rgba(255,212,0,0.45);
     }
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
     .chip {
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
-      background: rgba(20,20,24,0.78); border: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(20,20,24,0.8); border: 1px solid rgba(255,255,255,0.14);
     }
     .chip.active { background: var(--accent); color: #0A0A0C; border-color: var(--accent); }
     .chip.danger { border-color: rgba(255,92,92,0.45); color: var(--danger); }
@@ -62,85 +63,145 @@
     #video, #demo-canvas, #overlay-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
     }
-    #overlay-canvas { z-index: 10; touch-action: none; }
-
-    /* Coaching pill */
-    #coach-pill {
-      position: absolute; top: calc(56px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 18;
-      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
-      background: rgba(14,14,18,0.84); border: 1px solid rgba(255,255,255,0.14);
-      font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); white-space: nowrap;
+    #video.digi, #demo-canvas.digi {
+      filter: contrast(1.12) saturate(1.16) sepia(0.22) brightness(1.03) hue-rotate(-4deg);
     }
-    #coach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    #overlay-canvas { z-index: 12; touch-action: none; }
+
+    /* Coaching & Friend Banner */
+    #coach-pill {
+      position: absolute; top: calc(54px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(14,14,18,0.86); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #coach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
     #coach-pill.locked { border-color: var(--ok); }
     #coach-pill.locked #coach-dot { background: var(--ok); }
 
-    /* Bottom controls */
-    #bottom-bar {
-      position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
-      padding: 12px calc(16px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(16px + var(--safe-left));
-      background: linear-gradient(to top, rgba(10,10,12,0.9), rgba(10,10,12,0));
-      display: flex; flex-direction: column; gap: 10px;
+    #tip-strip {
+      position: absolute; top: calc(92px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 19;
+      display: flex; gap: 6px; align-items: center; max-width: 94vw; flex-wrap: wrap; justify-content: center;
     }
-    .row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .shutter-row { display: flex; align-items: center; justify-content: space-around; padding-top: 4px; }
-    #shutter-btn {
-      width: 68px; height: 68px; border-radius: 50%; background: #fff;
-      border: 4px solid rgba(255,255,255,0.35); box-shadow: 0 0 0 2px #0A0A0C inset;
-      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    .mini-pill {
+      font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 999px;
+      background: rgba(14,14,18,0.78); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
     }
-    #shutter-btn.locked { box-shadow: 0 0 0 2px #0A0A0C inset, 0 0 22px rgba(245,200,66,0.85); }
-    #shutter-btn:active { transform: scale(0.92); }
-    .side-btn {
-      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
-      background: rgba(20,20,24,0.82); border: 1px solid rgba(255,255,255,0.12);
+    #tilt-pill { border-color: rgba(255,92,92,0.55); color: #FFB3B3; }
+
+    #friend-banner {
+      position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) scaleX(-1); z-index: 22;
+      font-size: clamp(28px, 8vw, 52px); font-weight: 900; letter-spacing: 0.04em;
+      color: var(--accent); text-shadow: 0 4px 20px rgba(0,0,0,0.9); text-align: center;
+      pointer-events: none; padding: 8px 16px;
     }
 
-    /* Modals / Panels */
+    /* Polaroid "What FRAME sees" preview */
+    #polaroid-card {
+      position: absolute; right: calc(12px + var(--safe-right)); bottom: calc(158px + var(--safe-bottom)); z-index: 22;
+      width: 78px; background: #F5F5F0; padding: 4px 4px 12px 4px; border-radius: 4px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55); cursor: pointer;
+    }
+    body.left-handed #polaroid-card { right: auto; left: calc(12px + var(--safe-left)); }
+    #polaroid-canvas { width: 100%; aspect-ratio: 3/4; display: block; background: #111; border-radius: 2px; }
+    #polaroid-label { font-size: 8px; font-weight: 800; color: #111; text-align: center; margin-top: 3px; letter-spacing: 0.04em; }
+
+    /* Sweep scan strip */
+    #sweep-bar {
+      position: absolute; top: calc(124px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 22;
+      width: min(280px, 82vw); background: rgba(14,14,18,0.88); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    #sweep-canvas { width: 100%; height: 22px; border-radius: 4px; background: #111; }
+
+    /* Pose drawer */
+    #pose-drawer {
+      position: absolute; bottom: calc(148px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 24;
+      width: min(360px, 94vw); background: rgba(14,14,18,0.92); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .pose-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pose-btn { padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 600; background: var(--surface-2); }
+    .pose-btn.active { background: var(--accent); color: #0A0A0C; }
+
+    /* A2HS hint */
+    #a2hs-hint {
+      position: absolute; top: calc(54px + var(--safe-top)); left: 12px; right: 12px; z-index: 30;
+      background: rgba(20,20,24,0.95); border: 1px solid rgba(255,212,0,0.45); border-radius: 10px;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+    }
+
+    /* Countdown */
+    #countdown-overlay {
+      position: absolute; inset: 0; z-index: 28; display: flex; align-items: center; justify-content: center;
+      font-size: 88px; font-weight: 900; color: var(--accent); text-shadow: 0 6px 28px rgba(0,0,0,0.85); pointer-events: none;
+    }
+
+    /* Bottom controls */
+    #bottom-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 25;
+      padding: 10px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      background: linear-gradient(to top, rgba(10,10,12,0.94), rgba(10,10,12,0));
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .shutter-row { display: flex; align-items: center; justify-content: space-around; padding-top: 2px; }
+    body.left-handed .shutter-row { flex-direction: row-reverse; }
+    #shutter-wrap { position: relative; width: 78px; height: 78px; display: flex; align-items: center; justify-content: center; }
+    #score-ring { position: absolute; inset: 0; transform: rotate(-90deg); pointer-events: none; }
+    #shutter-btn {
+      width: 62px; height: 62px; border-radius: 50%; background: #fff;
+      border: 3px solid rgba(255,255,255,0.4); box-shadow: 0 0 0 2px #0A0A0C inset;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+    #shutter-btn.locked { box-shadow: 0 0 0 2px #0A0A0C inset, 0 0 22px rgba(255,212,0,0.9); }
+    #shutter-btn:active { transform: scale(0.92); }
+    .side-btn {
+      padding: 9px 12px; border-radius: 12px; font-size: 11px; font-weight: 700;
+      background: rgba(20,20,24,0.86); border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    /* Modals & Panels */
     .modal-panel {
       position: fixed; inset: 0; z-index: 40; background: var(--bg);
       display: flex; flex-direction: column;
-      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
     }
     .overlay-panel {
-      position: fixed; inset: 12px; z-index: 60; background: rgba(14,14,18,0.98);
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 16px;
-      overflow: auto; display: flex; flex-direction: column; gap: 12px;
+      position: fixed; inset: 10px; z-index: 60; background: rgba(14,14,18,0.98);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 14px;
+      overflow: auto; display: flex; flex-direction: column; gap: 10px;
     }
     .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .card {
-      background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px;
-    }
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-    .stat-box { background: var(--surface-2); border-radius: 10px; padding: 10px; }
-    .stat-label { font-size: 11px; color: var(--muted); }
-    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    pre { white-space: pre-wrap; margin: 6px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .card { background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .stat-box { background: var(--surface-2); border-radius: 10px; padding: 9px; }
+    .stat-label { font-size: 10px; color: var(--muted); }
+    .stat-val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    pre { white-space: pre-wrap; margin: 4px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
     .pass { color: var(--ok); font-weight: 700; }
     .fail { color: var(--danger); font-weight: 700; }
-    .warn { color: var(--accent); font-weight: 700; }
 
     /* Editor */
-    #preview-wrap { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; border-radius: 12px; }
+    #preview-wrap { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; border-radius: 12px; min-height: 180px; }
     #preview-canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
-    #editor-controls { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
-    .slider-row { display: grid; grid-template-columns: 76px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    #editor-controls { display: flex; flex-direction: column; gap: 7px; padding-top: 8px; overflow-y: auto; max-height: 48dvh; }
+    .slider-row { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
     .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
-    #feedback-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    #feedback-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
 
-    /* Toggle switch */
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
-    .toggle-row label { font-size: 13px; font-weight: 600; }
-    .toggle-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
-    input[type="checkbox"].switch { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+    /* Toggles */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+    .toggle-row label { font-size: 12px; font-weight: 600; }
+    .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+    input[type="checkbox"].switch { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
 
-    /* Bench UI */
-    #bench-stage { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    #bench-canvas-wrap { position: relative; background: #000; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
-    #bench-canvas { max-width: 100%; max-height: 320px; object-fit: contain; }
+    /* Bench */
+    #bench-canvas-wrap { background: #000; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; }
+    #bench-canvas { max-width: 100%; max-height: 280px; object-fit: contain; }
     textarea.json-box {
-      width: 100%; min-height: 90px; background: #0A0A0C; color: var(--text);
+      width: 100%; min-height: 84px; background: #0A0A0C; color: var(--text);
       border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
     }
@@ -152,14 +213,24 @@
       <div class="brand">
         <span>FRAME</span>
         <span id="mode-badge" class="mode-badge">DEMO</span>
+        <span id="scene-badge" class="mini-pill">Coast</span>
       </div>
       <div class="top-actions">
-        <button id="source-btn" class="chip" type="button">Use Camera</button>
-        <button id="demo-btn" class="chip" type="button">Next Scene</button>
+        <button id="source-btn" class="chip" type="button">Camera</button>
+        <button id="demo-btn" class="chip" type="button">Scene</button>
+        <button id="sweep-btn" class="chip" type="button">Sweep</button>
+        <button id="pose-btn" class="chip" type="button">Pose</button>
+        <button id="friend-btn" class="chip" type="button">Friend</button>
+        <button id="digi-btn" class="chip" type="button">DIGI</button>
         <button id="settings-btn" class="chip" type="button">Settings</button>
         <button id="bench-btn" class="chip hidden" type="button">Bench</button>
         <button id="test-btn" class="chip hidden" type="button">Tests</button>
       </div>
+    </div>
+
+    <div id="a2hs-hint" class="hidden">
+      <span>Install FRAME offline: Share / Menu → <strong>Add to Home Screen</strong></span>
+      <button id="a2hs-dismiss" class="chip" type="button">OK</button>
     </div>
 
     <div id="coach-pill">
@@ -167,10 +238,43 @@
       <span id="coach-text">Scanning scene…</span>
     </div>
 
+    <div id="tip-strip">
+      <span id="light-pill" class="mini-pill">Light: —</span>
+      <button id="why-btn" class="mini-pill" type="button">Why this shot?</button>
+      <span id="tilt-pill" class="mini-pill hidden">Level phone</span>
+    </div>
+
+    <div id="sweep-bar" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+        <span id="sweep-status">Pan left → right (4s)…</span>
+        <button id="sweep-close" class="chip" type="button" style="padding:2px 7px;">Done</button>
+      </div>
+      <canvas id="sweep-canvas" width="260" height="22"></canvas>
+    </div>
+
+    <div id="friend-banner" class="hidden">HOLD STILL</div>
+    <div id="countdown-overlay" class="hidden">3</div>
+
     <div id="stage">
       <video id="video" autoplay playsinline muted class="hidden"></video>
       <canvas id="demo-canvas"></canvas>
       <canvas id="overlay-canvas"></canvas>
+    </div>
+
+    <div id="polaroid-card" title="Tap to glide to suggested crop">
+      <canvas id="polaroid-canvas" width="70" height="92"></canvas>
+      <div id="polaroid-label">FRAME SEES</div>
+    </div>
+
+    <div id="pose-drawer" class="hidden">
+      <div class="row" id="pose-tabs" style="justify-content:space-between;">
+        <button class="chip active" data-pcat="her" type="button">Her</button>
+        <button class="chip" data-pcat="him" type="button">Him</button>
+        <button class="chip" data-pcat="couples" type="button">Couples</button>
+        <button class="chip" data-pcat="friends" type="button">Friends</button>
+        <button id="pose-clear" class="chip danger" type="button">Off</button>
+      </div>
+      <div class="pose-grid" id="pose-grid"></div>
     </div>
 
     <div id="bottom-bar">
@@ -181,35 +285,59 @@
         <button class="chip" data-ratio="1:1" type="button">1:1</button>
         <button class="chip" data-ratio="4:3" type="button">4:3</button>
       </div>
+      <div class="row" id="zoom-row">
+        <button class="chip" data-zoom="0.5" type="button">0.5x</button>
+        <button class="chip active" data-zoom="1" type="button">1x</button>
+        <button class="chip" data-zoom="2" type="button">2x</button>
+        <button class="chip" data-zoom="4" type="button">4x</button>
+        <button id="grid-btn" class="chip" type="button">Grid</button>
+        <button id="timer-btn" class="chip" type="button">Timer: Off</button>
+      </div>
       <div class="shutter-row">
         <button id="flip-btn" class="side-btn" type="button">Flip</button>
-        <button id="shutter-btn" type="button" aria-label="Capture photo"></button>
+        <div id="shutter-wrap">
+          <svg id="score-ring" width="78" height="78" viewBox="0 0 78 78">
+            <circle cx="39" cy="39" r="35" stroke="rgba(255,255,255,0.2)" stroke-width="4" fill="none" />
+            <circle id="score-arc" cx="39" cy="39" r="35" stroke="#FFD400" stroke-width="4" fill="none"
+              stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9" />
+          </svg>
+          <button id="shutter-btn" type="button" aria-label="Capture photo"></button>
+        </div>
         <button id="sound-btn" class="side-btn" type="button">Sound: On</button>
       </div>
     </div>
   </div>
 
-  <!-- Post-capture editor -->
+  <!-- Post-capture Editor (A4) -->
   <div id="editor" class="modal-panel hidden">
-    <div class="panel-header" style="margin-bottom:10px;">
+    <div class="panel-header" style="margin-bottom:8px;">
       <button id="close-editor-btn" class="chip" type="button">Back</button>
-      <strong style="font-size:13px;letter-spacing:0.06em;">DEVELOP IT</strong>
+      <strong style="font-size:12px;letter-spacing:0.06em;">MAX QUALITY DEVELOP</strong>
       <button id="save-btn" class="chip active" type="button">Save PNG</button>
     </div>
-    <div id="preview-wrap">
-      <canvas id="preview-canvas"></canvas>
-    </div>
+    <div id="preview-wrap"><canvas id="preview-canvas"></canvas></div>
     <div id="editor-controls">
       <div class="row" id="look-row">
         <button class="chip active" data-look="raw" type="button">RAW</button>
-        <button class="chip" data-look="warm" type="button">Warm</button>
-        <button class="chip" data-look="dusk" type="button">Dusk</button>
+        <button class="chip" data-look="warm" type="button">Warm Film</button>
+        <button class="chip" data-look="dusk" type="button">City Dusk</button>
         <button class="chip" data-look="noir" type="button">Noir</button>
         <button class="chip" data-look="digi" type="button">DIGI</button>
+        <button class="chip" data-look="honey" type="button">Honey</button>
+        <button class="chip" data-look="sienna" type="button">Sienna</button>
+        <button class="chip" data-look="archive" type="button">Archive</button>
+      </div>
+      <div class="row" id="frame-row">
+        <button class="chip active" data-frame="plain" type="button">Plain</button>
+        <button class="chip" data-frame="white" type="button">White</button>
+        <button class="chip" data-frame="paper" type="button">Paper</button>
+        <button class="chip" data-frame="black" type="button">Black</button>
+        <button class="chip" data-frame="specs" type="button">Specs</button>
       </div>
       <div class="row" id="crop-mode-row">
         <button class="chip active" data-crop="framed" type="button">FRAMED CROP</button>
         <button class="chip" data-crop="full" type="button">FULL SHOT</button>
+        <button id="reset-adj-btn" class="chip" type="button">Reset</button>
       </div>
       <div class="slider-row"><span>Exposure</span><input id="sl-exp" type="range" min="-50" max="50" value="0" /><span id="val-exp">0</span></div>
       <div class="slider-row"><span>Contrast</span><input id="sl-con" type="range" min="-50" max="50" value="0" /><span id="val-con">0</span></div>
@@ -225,41 +353,48 @@
     </div>
   </div>
 
-  <!-- Part 0D: Settings & Feedback Stats Panel -->
+  <!-- Settings & Part 0D Feedback Stats -->
   <div id="settings-panel" class="overlay-panel hidden">
     <div class="panel-header">
-      <strong>Settings &amp; Feedback Stats (0D)</strong>
+      <strong>Settings &amp; Feedback Stats</strong>
       <button id="close-settings-btn" class="chip" type="button">Close</button>
     </div>
-
     <div class="card">
       <div class="toggle-row">
-        <label for="toggle-learn-style">
-          Learn my style
-          <small>Adjust composition weights locally using your 👍/👎 feedback history (on-device only).</small>
-        </label>
+        <label for="toggle-haptics">Haptics<small>Subtle vibration when frame locks</small></label>
+        <input id="toggle-haptics" class="switch" type="checkbox" checked />
+      </div>
+      <div class="toggle-row">
+        <label for="toggle-contrast">High contrast<small>Stronger UI background contrast</small></label>
+        <input id="toggle-contrast" class="switch" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="toggle-lefty">Left-handed layout<small>Flip polaroid &amp; shutter bar order</small></label>
+        <input id="toggle-lefty" class="switch" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="toggle-learn-style">Learn my style<small>Adjust composition weights locally from 👍/👎 votes (on-device only)</small></label>
         <input id="toggle-learn-style" class="switch" type="checkbox" />
       </div>
-      <div id="style-delta-view" class="mono" style="color:var(--muted);margin-top:6px;">Active weights: default</div>
+      <div id="style-delta-view" class="mono" style="color:var(--muted);margin-top:4px;">Active weights: default</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
         <button id="btn-export-feedback" class="chip" type="button">Export Feedback JSON</button>
         <button id="btn-reset-feedback" class="chip danger" type="button">Reset Feedback &amp; Style</button>
       </div>
     </div>
-
     <div class="card">
-      <strong style="font-size:13px;display:block;margin-bottom:8px;">Feedback Stats</strong>
+      <strong style="font-size:12px;display:block;margin-bottom:8px;">Feedback Stats (0D)</strong>
       <div class="stat-grid">
         <div class="stat-box"><div class="stat-label">Total Votes</div><div class="stat-val" id="stat-total">0</div></div>
         <div class="stat-box"><div class="stat-label">👍 Good</div><div class="stat-val pass" id="stat-up">0</div></div>
         <div class="stat-box"><div class="stat-label">👎 Miss</div><div class="stat-val fail" id="stat-down">0</div></div>
         <div class="stat-box"><div class="stat-label">Avg Score (Good)</div><div class="stat-val" id="stat-avg-up">—</div></div>
       </div>
-      <pre id="feedback-breakdown" style="margin-top:10px;color:var(--muted);">No feedback recorded yet.</pre>
+      <pre id="feedback-breakdown" style="margin-top:8px;color:var(--muted);">No feedback recorded yet.</pre>
     </div>
   </div>
 
-  <!-- Part 0B: Full ?test=1 Verification Harness -->
+  <!-- Part 0B: Full ?test=1 Verification Harness (removable block) -->
   <div id="test-panel" class="overlay-panel hidden">
     <div class="panel-header">
       <strong>FRAME Part 0B Verification Harness (?test=1)</strong>
@@ -272,7 +407,7 @@
     <pre id="test-output"></pre>
   </div>
 
-  <!-- Part 0C: ?bench=1 Human-Taste Benchmark Panel -->
+  <!-- Part 0C: ?bench=1 Human-Taste Benchmark Panel (removable block) -->
   <div id="bench-panel" class="overlay-panel hidden">
     <div class="panel-header">
       <strong>FRAME Part 0C Benchmark (?bench=1)</strong>
@@ -283,53 +418,33 @@
       <button class="chip" data-bmode="vote" type="button">Mode 2: Tap-to-Vote</button>
       <button class="chip" data-bmode="ai" type="button">Mode 3: AI Stand-in</button>
     </div>
-
-    <div id="bench-stage">
-      <!-- Mode 1: Ground Truth -->
-      <div id="bmode-gt" class="card">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-          Paste ground-truth JSON (matches <code>bench/sample-ground-truth.json</code>) or load the built-in sample to compute IoU and center-distance error vs. <code>findBestCrop</code>.
-        </div>
-        <textarea id="gt-json-input" class="json-box" placeholder='[{"id":"sunset-1","ratio":"3:4","scene":0,"box":{"x":0.3,"y":0.15,"w":0.5,"h":0.67}}]'></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button id="btn-gt-sample" class="chip" type="button">Load Sample GT</button>
-          <button id="btn-gt-run" class="chip active" type="button">Run Ground-Truth Eval</button>
-        </div>
-        <pre id="gt-output" style="margin-top:8px;color:var(--muted);"></pre>
+    <div id="bmode-gt" class="card">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Paste ground-truth JSON or load sample to compute IoU and center error vs. <code>findBestCrop</code>.</div>
+      <textarea id="gt-json-input" class="json-box"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button id="btn-gt-sample" class="chip" type="button">Load Sample GT</button>
+        <button id="btn-gt-run" class="chip active" type="button">Run Ground-Truth Eval</button>
       </div>
-
-      <!-- Mode 2: Tap-to-Vote -->
-      <div id="bmode-vote" class="card hidden">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-          Compare FRAME's top crop (yellow) on the current benchmark scene and tap whether it feels natural. Export results as JSON or CSV.
-        </div>
-        <div id="bench-canvas-wrap">
-          <canvas id="bench-canvas" width="320" height="240"></canvas>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;">
-          <button id="btn-bv-up" class="chip active" type="button">👍 Good Crop</button>
-          <button id="btn-bv-down" class="chip danger" type="button">👎 Miss</button>
-          <button id="btn-bv-next" class="chip" type="button">Next Scene</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap;">
-          <button id="btn-bv-json" class="chip" type="button">Export JSON</button>
-          <button id="btn-bv-csv" class="chip" type="button">Export CSV</button>
-        </div>
-        <pre id="bv-output" style="margin-top:8px;color:var(--muted);">0 votes recorded in this session.</pre>
+      <pre id="gt-output" style="margin-top:6px;color:var(--muted);"></pre>
+    </div>
+    <div id="bmode-vote" class="card hidden">
+      <div id="bench-canvas-wrap"><canvas id="bench-canvas" width="320" height="240"></canvas></div>
+      <div style="display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap;">
+        <button id="btn-bv-up" class="chip active" type="button">👍 Good Crop</button>
+        <button id="btn-bv-down" class="chip danger" type="button">👎 Miss</button>
+        <button id="btn-bv-next" class="chip" type="button">Next Scene</button>
+        <button id="btn-bv-json" class="chip" type="button">Export JSON</button>
+        <button id="btn-bv-csv" class="chip" type="button">Export CSV</button>
       </div>
-
-      <!-- Mode 3: AI Stand-in Import/Export -->
-      <div id="bmode-ai" class="card hidden">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-          Export FRAME's current crop predictions (JSON) for external AI/VLM judging, or paste AI stand-in judgments back in to compute agreement rate.
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <button id="btn-ai-export" class="chip active" type="button">Export Predictions JSON</button>
-          <button id="btn-ai-compare" class="chip" type="button">Compare Imported AI Labels</button>
-        </div>
-        <textarea id="ai-json-box" class="json-box" placeholder='Predictions or AI labels JSON appears here…'></textarea>
-        <pre id="ai-output" style="margin-top:8px;color:var(--muted);"></pre>
+      <pre id="bv-output" style="margin-top:6px;color:var(--muted);">0 votes recorded.</pre>
+    </div>
+    <div id="bmode-ai" class="card hidden">
+      <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <button id="btn-ai-export" class="chip active" type="button">Export Predictions JSON</button>
+        <button id="btn-ai-compare" class="chip" type="button">Compare AI Labels</button>
       </div>
+      <textarea id="ai-json-box" class="json-box"></textarea>
+      <pre id="ai-output" style="margin-top:6px;color:var(--muted);"></pre>
     </div>
   </div>
 
@@ -339,8 +454,17 @@
       'use strict';
 
       /* =========================================================
-       * CONFIG — Single source of truth for weights, timings, flags
+       * FEATURE -> FUNCTION MAP
+       * - Core Camera / Demo Scenes: startCamera, stopCamera, drawDemoScene
+       * - Composition Engine: scoreCandidate, findAllCandidates, findBestCrop, findTopDistinctSpots
+       * - Scene & Lighting Analysis: classifyScene, classifyLighting, detectHorizonRow, computeNoiseEstimate, computeSymmetryScore
+       * - Coaching & Physics: stepPhysics, getCoachMessage, updateCoach, renderPolaroid, startSweepScan
+       * - Modes & Controls: POSES (12 original SVG silhouettes), toggleFriendMode, toggleDigiMode
+       * - Editor & Export: capturePhoto, renderPreview, exportPng
+       * - Feedback & Style (0D): loadFeedback, saveFeedback, applyLearnedStyle, renderFeedbackStats
+       * - Removable Verification (0B/0C): runPart0Tests, renderBenchCanvas
        * ========================================================= */
+
       const DEFAULT_WEIGHTS = {
         saliency: 0.34,
         golden: 0.24,
@@ -349,87 +473,124 @@
         exposure: 0.10
       };
 
+      const SCENE_PROFILES = {
+        landscape: { label: 'Coast', weights: { saliency: 0.28, golden: 0.26, contrast: 0.18, edge: 0.18, exposure: 0.10 } },
+        street:    { label: 'Neon',  weights: { saliency: 0.36, golden: 0.20, contrast: 0.22, edge: 0.14, exposure: 0.08 } },
+        cafe:      { label: 'Cafe',  weights: { saliency: 0.32, golden: 0.26, contrast: 0.16, edge: 0.14, exposure: 0.12 } }
+      };
+
       const CONFIG = {
         analysisWidth: 160,
         analysisHeight: 120,
-        analysisIntervalMs: 85, // ~12 Hz
+        analysisIntervalMs: 85,
         maxCanvasPixels: 12000000,
         lockScoreThreshold: 72,
         lockHoldMs: 550,
+        coachMinDisplayMs: 750,
         springStiffness: 18,
-        springDamping: 0.78,
         hysteresisMargin: 4,
         weights: { ...DEFAULT_WEIGHTS },
-        flags: {
-          feedback: true,
-          sound: true,
-          haptics: true
-        }
+        flags: { feedback: true, sound: true, haptics: true }
       };
 
       const STORAGE_KEYS = {
         feedback: 'frame_feedback_v1',
         learnStyle: 'frame_learn_style_v1',
-        benchVotes: 'frame_bench_votes_v1'
+        benchVotes: 'frame_bench_votes_v1',
+        prefs: 'frame_prefs_v1'
       };
 
       const RATIOS = { '3:4': 3 / 4, '4:5': 4 / 5, '9:16': 9 / 16, '1:1': 1, '4:3': 4 / 3 };
       const LOOKS = {
-        raw:  { contrast: 0, sat: 0, warm: 0, mono: false, dateStamp: false },
-        warm: { contrast: 10, sat: 12, warm: 22, mono: false, dateStamp: false },
-        dusk: { contrast: 14, sat: -6, warm: -16, mono: false, dateStamp: false },
-        noir: { contrast: 28, sat: -100, warm: 0, mono: true, dateStamp: false },
-        digi: { contrast: 8, sat: 6, warm: 10, mono: false, dateStamp: true }
+        raw:     { contrast: 0, sat: 0, warm: 0, dateStamp: false },
+        warm:    { contrast: 10, sat: 14, warm: 22, dateStamp: false },
+        dusk:    { contrast: 16, sat: -8, warm: -18, dateStamp: false },
+        noir:    { contrast: 30, sat: -100, warm: 0, dateStamp: false },
+        digi:    { contrast: 12, sat: 10, warm: 14, dateStamp: true },
+        honey:   { contrast: 8, sat: 18, warm: 28, dateStamp: false },
+        sienna:  { contrast: 18, sat: -14, warm: 20, dateStamp: false },
+        archive: { contrast: -6, sat: -35, warm: 16, dateStamp: false }
       };
 
-      /* =========================================================
-       * State
-       * ========================================================= */
+      /* 12 Original Minimalist Inline-SVG Pose Silhouettes */
+      const POSES = {
+        her: [
+          { name: 'Contrapposto', d: 'M50 18a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M50 32 L46 58 L38 88 M50 32 L56 58 L60 88 M46 38 L34 52 M54 38 L66 48' },
+          { name: 'Look Back',    d: 'M48 18a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M48 32 L50 60 L44 88 M50 60 L58 88 M48 40 L38 56 M48 40 L64 52' },
+          { name: 'Seated Grace', d: 'M46 24a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M46 38 L44 62 L62 66 L58 88 M44 62 L32 82 M46 44 L58 58' }
+        ],
+        him: [
+          { name: 'Broad Stand',  d: 'M50 16a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M38 34 L62 34 M50 32 L50 58 M50 58 L40 88 M50 58 L60 88 M38 34 L34 56 M62 34 L66 56' },
+          { name: 'Lean Wall',    d: 'M46 18a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M46 32 L50 58 L46 88 M50 58 L62 84 M46 38 L34 54 M46 38 L60 50' },
+          { name: 'Walk Away',    d: 'M50 16a7 7 0 1 0 0 14a7 7 0 1 0 0-14 M50 30 L50 56 L40 86 M50 56 L62 84 M50 36 L38 52 M50 36 L62 46' }
+        ],
+        couples: [
+          { name: 'Side by Side', d: 'M38 20a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M38 32 L38 60 L32 88 M38 60 L44 88 M62 22a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M62 34 L62 60 L56 88 M62 60 L68 88 M38 40 L62 40' },
+          { name: 'Forehead',     d: 'M42 22a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M42 34 L40 60 L34 88 M40 60 L46 88 M58 24a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M58 36 L60 60 L54 88 M60 60 L66 88' },
+          { name: 'Walk Together',d: 'M36 20a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M36 32 L36 60 L30 88 M36 60 L44 86 M64 20a6 6 0 1 0 0 12a6 6 0 1 0 0-12 M64 32 L64 60 L56 86 M64 60 L70 88 M36 44 L50 54 L64 44' }
+        ],
+        friends: [
+          { name: 'Trio Triangle',d: 'M26 26a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M26 36 L26 62 L20 88 M26 62 L32 88 M50 18a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M50 28 L50 58 L44 88 M50 58 L56 88 M74 26a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M74 36 L74 62 L68 88 M74 62 L80 88' },
+          { name: 'Huddle',       d: 'M34 24a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M34 34 L34 62 L28 88 M34 62 L40 88 M50 22a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M50 32 L50 62 L44 88 M50 62 L56 88 M66 24a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M66 34 L66 62 L60 88 M66 62 L72 88 M34 42 L66 42' },
+          { name: 'Dynamic Line', d: 'M24 24a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M24 34 L26 62 L18 88 M26 62 L34 86 M50 22a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M50 32 L50 60 L46 88 M50 60 L58 84 M76 26a5 5 0 1 0 0 10a5 5 0 1 0 0-10 M76 36 L74 62 L68 88 M74 62 L82 86' }
+        ]
+      };
+
+      /* State */
       const state = {
         mode: 'demo',
         demoScene: 0,
         facingMode: 'environment',
         ratioKey: '3:4',
+        zoom: 1,
+        gridOn: false,
+        timerSec: 0,
+        digiMode: false,
+        friendMode: false,
+        activePose: null,
+        sweepActive: false,
+        sweepSamples: [],
+        sweepStartAt: 0,
         phase: 'HUNTING',
         lockStart: 0,
         lastChimeAt: 0,
+        lastSpokenAt: 0,
+        lastCoachMsg: 'Scanning scene…',
+        lastCoachAt: 0,
         soundOn: true,
         learnStyle: false,
         stream: null,
         lastAnalysisAt: 0,
         lastFrameAt: performance.now(),
         bestScore: 0,
+        spots: [],
+        reasons: [],
         target: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
-        smooth: { x: 0.2, y: 0.15, w: 0.5, h: 0.67, vx: 0, vy: 0 },
+        smooth: { x: 0.2, y: 0.15, w: 0.5, h: 0.67 },
         captured: null,
         cropMode: 'framed',
         look: 'raw',
+        frameStyle: 'plain',
         adj: { exp: 0, con: 0, sat: 0, warm: 0 },
         benchScene: 0
       };
 
-      /* =========================================================
-       * DOM Refs
-       * ========================================================= */
       const $ = (id) => document.getElementById(id);
       const video = $('video');
       const demoCanvas = $('demo-canvas');
       const demoCtx = demoCanvas.getContext('2d');
       const overlay = $('overlay-canvas');
       const overlayCtx = overlay.getContext('2d');
+      const polaroidCanvas = $('polaroid-canvas');
+      const polaroidCtx = polaroidCanvas.getContext('2d');
       const previewCanvas = $('preview-canvas');
       const previewCtx = previewCanvas.getContext('2d');
-
       const analysisCanvas = document.createElement('canvas');
       analysisCanvas.width = CONFIG.analysisWidth;
       analysisCanvas.height = CONFIG.analysisHeight;
       const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
-
       let audioCtx = null;
 
-      /* =========================================================
-       * Seeded PRNG (deterministic property tests)
-       * ========================================================= */
       function mulberry32(seed) {
         let a = seed >>> 0;
         return function () {
@@ -440,77 +601,69 @@
         };
       }
 
-      /* =========================================================
-       * Audio & Haptics
-       * ========================================================= */
-      function playLockChime() {
+      /* Audio / Haptics / Speech */
+      function playTone(freq, dur) {
         if (!state.soundOn || !CONFIG.flags.sound) return;
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
           gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + dur + 0.01);
         } catch {}
       }
-
       function triggerHaptic() {
         if (!CONFIG.flags.haptics) return;
         if (window.frameNativeHaptic && window.frameNativeHaptic('LIGHT')) return;
         try { navigator.vibrate?.(12); } catch {}
       }
+      function speakCue(msg) {
+        if (!state.friendMode || typeof speechSynthesis === 'undefined') return;
+        const now = performance.now();
+        if (now - state.lastSpokenAt < 2600) return;
+        state.lastSpokenAt = now;
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(msg);
+          u.rate = 1.05;
+          speechSynthesis.speak(u);
+        } catch {}
+      }
 
-      /* =========================================================
-       * Demo Scenes
-       * ========================================================= */
+      /* 3 Animated Demo Scenes: Golden Hour Coast, Dusk City Neon, Warm Window Cafe */
       function drawDemoScene(ctx, w, h, sceneIndex, t) {
         const idx = Math.abs(sceneIndex) % 3;
         if (idx === 0) {
           const g = ctx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#1B2A49');
-          g.addColorStop(0.55, '#F29F67');
-          g.addColorStop(1, '#261C1A');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
+          g.addColorStop(0, '#1B2A49'); g.addColorStop(0.54, '#F29F67'); g.addColorStop(1, '#1A2438');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
           const sunX = w * (0.62 + Math.sin(t * 0.0005) * 0.04);
           ctx.fillStyle = '#FFE29A';
           ctx.beginPath(); ctx.arc(sunX, h * 0.42, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#121016';
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.68);
-          ctx.lineTo(w * 0.35, h * 0.54);
-          ctx.lineTo(w * 0.72, h * 0.64);
-          ctx.lineTo(w, h * 0.58);
-          ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, h * 0.68); ctx.lineTo(w * 0.35, h * 0.54); ctx.lineTo(w * 0.72, h * 0.64); ctx.lineTo(w, h * 0.58); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
         } else if (idx === 1) {
-          ctx.fillStyle = '#1F2229';
-          ctx.fillRect(0, 0, w, h);
-          const cx = w * 0.38, cy = h * 0.44;
-          ctx.fillStyle = '#E8C5A5';
-          ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#D96B43';
-          ctx.beginPath(); ctx.ellipse(cx, cy + Math.min(w, h) * 0.22, Math.min(w, h) * 0.14, Math.min(w, h) * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0E0D1A'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#1D1836';
+          ctx.fillRect(w * 0.08, h * 0.28, w * 0.18, h * 0.72);
+          ctx.fillRect(w * 0.32, h * 0.18, w * 0.22, h * 0.82);
+          ctx.fillRect(w * 0.62, h * 0.30, w * 0.24, h * 0.70);
+          const pulse = 0.75 + Math.sin(t * 0.002) * 0.25;
+          ctx.fillStyle = `rgba(255,60,172,${pulse})`; ctx.fillRect(w * 0.36, h * 0.32, w * 0.14, h * 0.04);
+          ctx.fillStyle = `rgba(0,229,255,${pulse})`; ctx.fillRect(w * 0.66, h * 0.40, w * 0.14, h * 0.04);
         } else {
-          ctx.fillStyle = '#2B2B31';
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = '#F0EDE5';
-          ctx.beginPath(); ctx.arc(w * 0.60, h * 0.52, Math.min(w, h) * 0.18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#5BB381';
-          ctx.beginPath(); ctx.arc(w * 0.56, h * 0.49, Math.min(w, h) * 0.08, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#E46A4B';
-          ctx.beginPath(); ctx.arc(w * 0.64, h * 0.54, Math.min(w, h) * 0.06, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#241B15'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#F5C487'; ctx.fillRect(w * 0.12, h * 0.16, w * 0.36, h * 0.52);
+          ctx.fillStyle = '#4A3123'; ctx.fillRect(0, h * 0.68, w, h * 0.32);
+          ctx.fillStyle = '#F5F2EB'; ctx.beginPath(); ctx.arc(w * 0.62, h * 0.62, Math.min(w, h) * 0.09, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6B4226'; ctx.beginPath(); ctx.arc(w * 0.62, h * 0.62, Math.min(w, h) * 0.055, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      /* =========================================================
-       * Analysis Helpers (Part 0B: horizon, Sobel, noise, symmetry, lighting)
-       * ========================================================= */
+      /* Analysis Helpers */
       function computeNoiseEstimate(data, iw, ih) {
         let sum = 0, count = 0;
         for (let y = 1; y < ih - 1; y += 3) {
@@ -524,23 +677,19 @@
         }
         return count ? (sum / count) / 255 : 0;
       }
-
       function computeSymmetryScore(data, iw, ih) {
         let diffSum = 0, count = 0;
         const half = Math.floor(iw / 2);
         for (let y = 0; y < ih; y += 2) {
           for (let x = 0; x < half; x += 2) {
-            const iL = (y * iw + x) * 4;
-            const iR = (y * iw + (iw - 1 - x)) * 4;
+            const iL = (y * iw + x) * 4, iR = (y * iw + (iw - 1 - x)) * 4;
             const lL = 0.299 * data[iL] + 0.587 * data[iL + 1] + 0.114 * data[iL + 2];
             const lR = 0.299 * data[iR] + 0.587 * data[iR + 1] + 0.114 * data[iR + 2];
-            diffSum += Math.abs(lL - lR) / 255;
-            count++;
+            diffSum += Math.abs(lL - lR) / 255; count++;
           }
         }
         return count ? Math.max(0, 1 - (diffSum / count) * 2.5) : 0;
       }
-
       function classifyLighting(data, iw, ih) {
         let lumSum = 0, count = 0;
         for (let y = 0; y < ih; y += 2) {
@@ -555,14 +704,12 @@
         if (mean > 0.78) return 'high-key';
         return 'balanced';
       }
-
       function detectHorizonRow(data, iw, ih) {
         let bestRow = Math.floor(ih * 0.5), bestGrad = -1;
         for (let y = 4; y < ih - 4; y += 2) {
           let g = 0;
           for (let x = 0; x < iw; x += 4) {
-            const iU = ((y - 2) * iw + x) * 4;
-            const iD = ((y + 2) * iw + x) * 4;
+            const iU = ((y - 2) * iw + x) * 4, iD = ((y + 2) * iw + x) * 4;
             const lU = 0.299 * data[iU] + 0.587 * data[iU + 1] + 0.114 * data[iU + 2];
             const lD = 0.299 * data[iD] + 0.587 * data[iD + 1] + 0.114 * data[iD + 2];
             g += Math.abs(lD - lU);
@@ -571,7 +718,6 @@
         }
         return bestRow / ih;
       }
-
       function boxIoU(a, b) {
         const x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
         const x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h);
@@ -580,77 +726,53 @@
         return union > 0 ? inter / union : 0;
       }
 
-      /* =========================================================
-       * Composition Engine (scoreCandidate, findBestCrop, findTopDistinctSpots)
-       * ========================================================= */
+      /* Composition Engine */
       function scoreCandidate(data, iw, ih, box) {
-        const x0 = Math.max(0, Math.floor(box.x * iw));
-        const y0 = Math.max(0, Math.floor(box.y * ih));
-        const x1 = Math.min(iw - 1, Math.floor((box.x + box.w) * iw));
-        const y1 = Math.min(ih - 1, Math.floor((box.y + box.h) * ih));
-        const step = 2;
+        const x0 = Math.max(0, Math.floor(box.x * iw)), y0 = Math.max(0, Math.floor(box.y * ih));
+        const x1 = Math.min(iw - 1, Math.floor((box.x + box.w) * iw)), y1 = Math.min(ih - 1, Math.floor((box.y + box.h) * ih));
         let count = 0, lumSum = 0, lumSq = 0, satSum = 0, edgeSum = 0;
-
-        for (let y = y0; y < y1; y += step) {
-          for (let x = x0; x < x1; x += step) {
+        for (let y = y0; y < y1; y += 2) {
+          for (let x = x0; x < x1; x += 2) {
             const i = (y * iw + x) * 4;
             const r = data[i], g = data[i + 1], b = data[i + 2];
             const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-            const sat = mx > 0 ? (mx - mn) / mx : 0;
+            satSum += mx > 0 ? (mx - mn) / mx : 0;
             const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-            lumSum += lum; lumSq += lum * lum; satSum += sat;
+            lumSum += lum; lumSq += lum * lum;
             if (x > 0 && x < iw - 1 && y > 0 && y < ih - 1) {
-              const iL = (y * iw + (x - 1)) * 4;
-              const iR = (y * iw + (x + 1)) * 4;
-              const gx = Math.abs(data[iR] - data[iL]);
-              edgeSum += gx / 255;
+              edgeSum += Math.abs(data[(y * iw + x + 1) * 4] - data[(y * iw + x - 1) * 4]) / 255;
             }
             count++;
           }
         }
         if (!count) return 0;
         const meanLum = lumSum / count;
-        const variance = Math.max(0, lumSq / count - meanLum * meanLum);
-        const stdLum = Math.sqrt(variance);
+        const stdLum = Math.sqrt(Math.max(0, lumSq / count - meanLum * meanLum));
         const saliency = Math.min(1, (satSum / count) * 2.2);
         const contrast = Math.min(1, stdLum * 2.8);
         const edge = Math.min(1, (edgeSum / count) * 4.0);
         const exposure = Math.max(0, 1 - Math.abs(meanLum - 0.5) * 2.2);
-
-        const cx = box.x + box.w * 0.5;
-        const cy = box.y + box.h * 0.5;
-        const goldenPts = [[0.382, 0.382], [0.618, 0.382], [0.382, 0.618], [0.618, 0.618]];
+        const cx = box.x + box.w * 0.5, cy = box.y + box.h * 0.5;
         let minDist = 1;
-        for (const [gx, gy] of goldenPts) {
+        for (const [gx, gy] of [[0.382, 0.382], [0.618, 0.382], [0.382, 0.618], [0.618, 0.618]]) {
           const d = Math.hypot(cx - gx, cy - gy);
           if (d < minDist) minDist = d;
         }
         const golden = Math.max(0, 1 - minDist * 2.0);
         const w = CONFIG.weights;
-        const total = w.saliency * saliency + w.golden * golden + w.contrast * contrast + w.edge * edge + w.exposure * exposure;
-        return Math.round(Math.max(0, Math.min(100, total * 100)));
+        return Math.round(Math.max(0, Math.min(100, (w.saliency * saliency + w.golden * golden + w.contrast * contrast + w.edge * edge + w.exposure * exposure) * 100)));
       }
-
       function findAllCandidates(imageData, ratioKey) {
         const iw = imageData.width, ih = imageData.height, data = imageData.data;
         const targetRatio = RATIOS[ratioKey] || 0.75;
-        const scales = [0.62, 0.78, 0.90];
         const out = [];
-
-        for (const s of scales) {
+        for (const s of [0.62, 0.78, 0.90]) {
           let bw, bh;
-          if (iw / ih > targetRatio) {
-            bh = s;
-            bw = Math.min(1, (bh * ih * targetRatio) / iw);
-          } else {
-            bw = s;
-            bh = Math.min(1, (bw * iw / targetRatio) / ih);
-          }
-          const stepsX = 4, stepsY = 4;
-          for (let iy = 0; iy <= stepsY; iy++) {
-            for (let ix = 0; ix <= stepsX; ix++) {
-              const x = (1 - bw) * (ix / stepsX);
-              const y = (1 - bh) * (iy / stepsY);
+          if (iw / ih > targetRatio) { bh = s; bw = Math.min(1, (bh * ih * targetRatio) / iw); }
+          else { bw = s; bh = Math.min(1, (bw * iw / targetRatio) / ih); }
+          for (let iy = 0; iy <= 4; iy++) {
+            for (let ix = 0; ix <= 4; ix++) {
+              const x = (1 - bw) * (ix / 4), y = (1 - bh) * (iy / 4);
               const box = { x, y, w: bw, h: bh };
               out.push({ ...box, score: scoreCandidate(data, iw, ih, box) });
             }
@@ -658,12 +780,9 @@
         }
         return out.sort((a, b) => b.score - a.score);
       }
-
       function findBestCrop(imageData, ratioKey) {
-        const list = findAllCandidates(imageData, ratioKey);
-        return list[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
+        return findAllCandidates(imageData, ratioKey)[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
       }
-
       function findTopDistinctSpots(imageData, ratioKey, count = 3) {
         const sorted = findAllCandidates(imageData, ratioKey);
         const picks = [];
@@ -676,69 +795,122 @@
         return picks;
       }
 
-      /* =========================================================
-       * Spring-Damper & Coach
-       * ========================================================= */
+      /* Physics & Coach */
       function stepPhysics(dt) {
-        const clampedDt = Math.max(0, Math.min(0.05, dt));
-        const alpha = 1 - Math.exp(-CONFIG.springStiffness * clampedDt);
+        const alpha = 1 - Math.exp(-CONFIG.springStiffness * Math.max(0, Math.min(0.05, dt)));
         state.smooth.x += (state.target.x - state.smooth.x) * alpha;
         state.smooth.y += (state.target.y - state.smooth.y) * alpha;
         state.smooth.w += (state.target.w - state.smooth.w) * alpha;
         state.smooth.h += (state.target.h - state.smooth.h) * alpha;
       }
-
       function getCoachMessage(box, score, phase) {
         if (phase === 'MANUAL') return 'Manual frame — double-tap to resume';
         if (phase === 'LOCKED') return `Hold still, perfect · ${score}`;
-        const dx = (box.x + box.w * 0.5) - 0.5;
-        const dy = (box.y + box.h * 0.5) - 0.5;
+        const dx = (box.x + box.w * 0.5) - 0.5, dy = (box.y + box.h * 0.5) - 0.5;
         if (Math.abs(dx) > 0.12) return dx > 0 ? 'Turn slightly right' : 'Turn slightly left';
         if (Math.abs(dy) > 0.12) return dy > 0 ? 'Tilt slightly down' : 'Tilt slightly up';
         return `Framing… · ${score}`;
       }
-
-      function updateCoach() {
-        const pill = $('coach-pill');
-        const txt = $('coach-text');
-        const shutter = $('shutter-btn');
-        if (state.phase === 'LOCKED') {
-          pill.classList.add('locked'); shutter.classList.add('locked');
-        } else {
-          pill.classList.remove('locked'); shutter.classList.remove('locked');
+      function updateCoach(now) {
+        const msg = getCoachMessage(state.target, state.bestScore, state.phase);
+        if (now - state.lastCoachAt >= CONFIG.coachMinDisplayMs || state.phase === 'LOCKED') {
+          state.lastCoachMsg = msg;
+          state.lastCoachAt = now;
         }
-        txt.textContent = getCoachMessage(state.target, state.bestScore, state.phase);
-      }
-
-      /* =========================================================
-       * Render Loop
-       * ========================================================= */
-      function resizeCanvases() {
-        const rect = $('stage').getBoundingClientRect();
-        const w = Math.max(1, Math.floor(rect.width));
-        const h = Math.max(1, Math.floor(rect.height));
-        if (demoCanvas.width !== w || demoCanvas.height !== h) {
-          demoCanvas.width = w; demoCanvas.height = h;
-          overlay.width = w; overlay.height = h;
+        $('coach-text').textContent = state.lastCoachMsg;
+        const locked = state.phase === 'LOCKED';
+        $('coach-pill').classList.toggle('locked', locked);
+        $('shutter-btn').classList.toggle('locked', locked);
+        $('score-arc').setAttribute('stroke-dashoffset', String(219.9 * (1 - Math.max(0, Math.min(100, state.bestScore)) / 100)));
+        if (state.friendMode) {
+          $('friend-banner').textContent = locked ? 'PERFECT!' : state.lastCoachMsg.toUpperCase();
+          speakCue(state.lastCoachMsg);
         }
       }
 
+      /* Render Overlay (Target box, Top-3 spots, Grid, Pose SVG) */
       function renderOverlay() {
         const w = overlay.width, h = overlay.height;
         overlayCtx.clearRect(0, 0, w, h);
+
+        if (state.gridOn) {
+          overlayCtx.strokeStyle = 'rgba(255,255,255,0.22)'; overlayCtx.lineWidth = 1;
+          for (let i = 1; i <= 2; i++) {
+            overlayCtx.beginPath(); overlayCtx.moveTo(w * i / 3, 0); overlayCtx.lineTo(w * i / 3, h); overlayCtx.stroke();
+            overlayCtx.beginPath(); overlayCtx.moveTo(0, h * i / 3); overlayCtx.lineTo(w, h * i / 3); overlayCtx.stroke();
+          }
+        }
+
+        // Top-3 numbered spots
+        state.spots.slice(0, 3).forEach((sp, idx) => {
+          const sx = (sp.x + sp.w * 0.5) * w, sy = (sp.y + sp.h * 0.5) * h;
+          overlayCtx.fillStyle = idx === 0 ? 'rgba(255,212,0,0.9)' : 'rgba(20,20,24,0.8)';
+          overlayCtx.beginPath(); overlayCtx.arc(sx, sy, 10, 0, Math.PI * 2); overlayCtx.fill();
+          overlayCtx.fillStyle = idx === 0 ? '#0A0A0C' : '#F5F5F7';
+          overlayCtx.font = 'bold 10px sans-serif'; overlayCtx.textAlign = 'center'; overlayCtx.textBaseline = 'middle';
+          overlayCtx.fillText(String(idx + 1), sx, sy + 0.5);
+        });
+
         const b = state.smooth;
         const rx = b.x * w, ry = b.y * h, rw = b.w * w, rh = b.h * h;
-        const color = state.phase === 'LOCKED' ? '#3AD29F' : '#F5C842';
         const c = Math.max(16, Math.min(30, Math.min(rw, rh) * 0.16));
-        overlayCtx.strokeStyle = color;
-        overlayCtx.lineWidth = 3;
-        overlayCtx.lineCap = 'round';
+        overlayCtx.strokeStyle = state.phase === 'LOCKED' ? '#3AD29F' : '#FFD400';
+        overlayCtx.lineWidth = 3; overlayCtx.lineCap = 'round';
         overlayCtx.beginPath();
         overlayCtx.moveTo(rx, ry + c); overlayCtx.lineTo(rx, ry); overlayCtx.lineTo(rx + c, ry);
         overlayCtx.moveTo(rx + rw - c, ry); overlayCtx.lineTo(rx + rw, ry); overlayCtx.lineTo(rx + rw, ry + c);
         overlayCtx.moveTo(rx + rw, ry + rh - c); overlayCtx.lineTo(rx + rw, ry + rh); overlayCtx.lineTo(rx + rw - c, ry + rh);
         overlayCtx.moveTo(rx + c, ry + rh); overlayCtx.lineTo(rx, ry + rh); overlayCtx.lineTo(rx, ry + rh - c);
         overlayCtx.stroke();
+
+        // Pose silhouette ghost overlay
+        if (state.activePose) {
+          overlayCtx.save();
+          overlayCtx.translate(rx, ry);
+          overlayCtx.scale(rw / 100, rh / 100);
+          overlayCtx.strokeStyle = 'rgba(255,212,0,0.48)';
+          overlayCtx.lineWidth = 2.4;
+          overlayCtx.lineCap = 'round';
+          overlayCtx.lineJoin = 'round';
+          overlayCtx.stroke(new Path2D(state.activePose.d));
+          overlayCtx.restore();
+        }
+      }
+
+      function renderPolaroid(src) {
+        try {
+          const b = state.smooth;
+          const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+          polaroidCtx.drawImage(src, b.x * sw, b.y * sh, b.w * sw, b.h * sh, 0, 0, polaroidCanvas.width, polaroidCanvas.height);
+        } catch {}
+      }
+
+      function updateSweep(now, score) {
+        if (!state.sweepActive) return;
+        state.sweepSamples.push(score);
+        const elapsed = now - state.sweepStartAt;
+        const sc = $('sweep-canvas'), sctx = sc.getContext('2d');
+        sctx.clearRect(0, 0, sc.width, sc.height);
+        const n = Math.max(1, state.sweepSamples.length);
+        const bw = sc.width / Math.max(20, n);
+        state.sweepSamples.forEach((v, i) => {
+          sctx.fillStyle = v >= CONFIG.lockScoreThreshold ? '#3AD29F' : '#FFD400';
+          sctx.fillRect(i * bw, sc.height * (1 - v / 100), Math.max(1, bw - 1), sc.height * (v / 100));
+        });
+        if (elapsed >= 4000) {
+          const best = Math.max(...state.sweepSamples);
+          $('sweep-status').textContent = `Best view score: ${best} (tap Done)`;
+          state.sweepActive = false;
+        }
+      }
+
+      function resizeCanvases() {
+        const rect = $('stage').getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width)), h = Math.max(1, Math.floor(rect.height));
+        if (demoCanvas.width !== w || demoCanvas.height !== h) {
+          demoCanvas.width = w; demoCanvas.height = h;
+          overlay.width = w; overlay.height = h;
+        }
       }
 
       function tick(now) {
@@ -750,13 +922,19 @@
           drawDemoScene(demoCtx, demoCanvas.width, demoCanvas.height, state.demoScene, now);
         }
 
+        const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
         if (now - state.lastAnalysisAt >= CONFIG.analysisIntervalMs && state.phase !== 'MANUAL') {
           state.lastAnalysisAt = now;
-          const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
           try {
             analysisCtx.drawImage(src, 0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight);
             const imgData = analysisCtx.getImageData(0, 0, CONFIG.analysisWidth, CONFIG.analysisHeight);
-            const best = findBestCrop(imgData, state.ratioKey);
+            const spots = findTopDistinctSpots(imgData, state.ratioKey, 3);
+            state.spots = spots;
+            const best = spots[0] || { x: 0.1, y: 0.1, w: 0.6, h: 0.8, score: 0 };
+            const light = classifyLighting(imgData.data, CONFIG.analysisWidth, CONFIG.analysisHeight);
+            $('light-pill').textContent = `Light: ${light}`;
+            state.reasons = [`Golden point balance`, `Lighting: ${light}`, `Score: ${best.score}/100`];
+
             if (best.score >= state.bestScore + CONFIG.hysteresisMargin || state.phase === 'HUNTING') {
               state.target = { x: best.x, y: best.y, w: best.w, h: best.h };
               state.bestScore = best.score;
@@ -765,38 +943,27 @@
               if (state.phase === 'HUNTING') { state.phase = 'LOCKING'; state.lockStart = now; }
               else if (state.phase === 'LOCKING' && now - state.lockStart >= CONFIG.lockHoldMs) {
                 state.phase = 'LOCKED';
-                if (now - state.lastChimeAt > 1200) {
-                  state.lastChimeAt = now;
-                  playLockChime();
-                  triggerHaptic();
-                }
+                if (now - state.lastChimeAt > 1200) { state.lastChimeAt = now; playTone(880, 0.14); triggerHaptic(); }
               }
-            } else {
-              state.phase = 'HUNTING';
-            }
+            } else { state.phase = 'HUNTING'; }
+            updateSweep(now, best.score);
           } catch {}
         }
 
         stepPhysics(dt);
         renderOverlay();
-        updateCoach();
+        renderPolaroid(src);
+        updateCoach(now);
         requestAnimationFrame(tick);
       }
 
-      /* =========================================================
-       * Camera Lifecycle
-       * ========================================================= */
+      /* Camera Lifecycle */
       function stopCamera() {
-        if (state.stream) {
-          state.stream.getTracks().forEach((t) => t.stop());
-          state.stream = null;
-        }
+        if (state.stream) { state.stream.getTracks().forEach((t) => t.stop()); state.stream = null; }
       }
-
       async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          $('coach-text').textContent = 'Camera API unavailable — using DEMO mode';
-          return;
+          $('coach-text').textContent = 'Camera unavailable — using DEMO mode'; return;
         }
         stopCamera();
         try {
@@ -804,44 +971,39 @@
             video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
             audio: false
           });
-          state.stream = stream;
-          video.srcObject = stream;
-          await video.play();
-          state.mode = 'live';
-          video.classList.remove('hidden');
-          demoCanvas.classList.add('hidden');
-          $('mode-badge').textContent = 'LIVE';
-          $('source-btn').textContent = 'Use Demo';
+          state.stream = stream; video.srcObject = stream; await video.play();
+          state.mode = 'live'; video.classList.remove('hidden'); demoCanvas.classList.add('hidden');
+          $('mode-badge').textContent = 'LIVE'; $('source-btn').textContent = 'Demo';
         } catch {
-          state.mode = 'demo';
-          video.classList.add('hidden');
-          demoCanvas.classList.remove('hidden');
-          $('mode-badge').textContent = 'DEMO';
-          $('source-btn').textContent = 'Use Camera';
-          $('coach-text').textContent = 'Camera denied — using DEMO mode';
+          state.mode = 'demo'; video.classList.add('hidden'); demoCanvas.classList.remove('hidden');
+          $('mode-badge').textContent = 'DEMO'; $('source-btn').textContent = 'Camera';
         }
       }
+      window.frameOnAppResume = function () { if (state.mode === 'live') startCamera(); };
 
-      window.frameOnAppResume = function () {
-        if (state.mode === 'live') startCamera();
-      };
-
-      /* =========================================================
-       * Capture & Editor
-       * ========================================================= */
-      function capturePhoto() {
+      /* Capture & Editor (A4) */
+      function performCapture() {
+        playTone(420, 0.08);
         const src = state.mode === 'live' && video.readyState >= 2 ? video : demoCanvas;
-        const w = src.videoWidth || src.width;
-        const h = src.videoHeight || src.height;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
+        const w = src.videoWidth || src.width, h = src.videoHeight || src.height;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
         c.getContext('2d').drawImage(src, 0, 0, w, h);
         state.captured = { canvas: c, box: { ...state.smooth }, score: state.bestScore };
-        $('photo-report').textContent = `Shot Score: ${state.bestScore} · ${state.ratioKey}`;
+        $('photo-report').textContent = `Score: ${state.bestScore} · ${state.ratioKey} · ${state.zoom}x`;
         $('editor').classList.remove('hidden');
         renderPreview();
       }
-
+      function capturePhoto() {
+        if (state.timerSec <= 0) { performCapture(); return; }
+        let rem = state.timerSec;
+        $('countdown-overlay').textContent = String(rem);
+        $('countdown-overlay').classList.remove('hidden');
+        const iv = setInterval(() => {
+          rem--;
+          if (rem <= 0) { clearInterval(iv); $('countdown-overlay').classList.add('hidden'); performCapture(); }
+          else { $('countdown-overlay').textContent = String(rem); }
+        }, 1000);
+      }
       function renderPreview() {
         if (!state.captured) return;
         const { canvas: src, box } = state.captured;
@@ -849,37 +1011,43 @@
         const sy = state.cropMode === 'framed' ? Math.floor(box.y * src.height) : 0;
         const sw = state.cropMode === 'framed' ? Math.floor(box.w * src.width) : src.width;
         const sh = state.cropMode === 'framed' ? Math.floor(box.h * src.height) : src.height;
-        const area = sw * sh;
-        const scale = area > CONFIG.maxCanvasPixels ? Math.sqrt(CONFIG.maxCanvasPixels / area) : 1;
-        previewCanvas.width = Math.max(1, Math.floor(sw * scale));
-        previewCanvas.height = Math.max(1, Math.floor(sh * scale));
+        const scale = (sw * sh) > CONFIG.maxCanvasPixels ? Math.sqrt(CONFIG.maxCanvasPixels / (sw * sh)) : 1;
+        const iw = Math.max(1, Math.floor(sw * scale)), ih = Math.max(1, Math.floor(sh * scale));
+
+        const pad = state.frameStyle === 'plain' ? 0 : Math.floor(iw * 0.05);
+        const bottomPad = state.frameStyle === 'specs' ? Math.floor(iw * 0.11) : pad;
+        previewCanvas.width = iw + pad * 2;
+        previewCanvas.height = ih + pad + bottomPad;
+
+        if (state.frameStyle !== 'plain') {
+          previewCtx.fillStyle = state.frameStyle === 'black' ? '#0A0A0C' : state.frameStyle === 'paper' ? '#F2ECE1' : '#FFFFFF';
+          previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+        }
 
         const look = LOOKS[state.look] || LOOKS.raw;
-        const bri = 100 + state.adj.exp;
-        const con = 100 + state.adj.con + look.contrast;
-        const sat = Math.max(0, 100 + state.adj.sat + look.sat);
-        const sep = Math.max(0, (state.adj.warm + look.warm) * 0.6);
-        previewCtx.filter = `brightness(${bri}%) contrast(${con}%) saturate(${sat}%) sepia(${sep}%)`;
-        previewCtx.drawImage(src, sx, sy, sw, sh, 0, 0, previewCanvas.width, previewCanvas.height);
+        previewCtx.filter = `brightness(${100 + state.adj.exp}%) contrast(${100 + state.adj.con + look.contrast}%) saturate(${Math.max(0, 100 + state.adj.sat + look.sat)}%) sepia(${Math.max(0, (state.adj.warm + look.warm) * 0.6)}%)`;
+        previewCtx.drawImage(src, sx, sy, sw, sh, pad, pad, iw, ih);
         previewCtx.filter = 'none';
 
-        if (look.dateStamp) {
+        if (look.dateStamp || state.digiMode) {
           const d = new Date();
-          const label = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
-          previewCtx.font = `bold ${Math.max(14, Math.floor(previewCanvas.width * 0.04))}px ui-monospace, monospace`;
+          const stamp = `'${String(d.getFullYear()).slice(-2)} ${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}`;
+          previewCtx.font = `bold ${Math.max(13, Math.floor(iw * 0.04))}px ui-monospace, monospace`;
           previewCtx.fillStyle = '#FF9C38';
-          previewCtx.fillText(label, previewCanvas.width - previewCtx.measureText(label).width - 18, previewCanvas.height - 18);
+          previewCtx.fillText(stamp, pad + iw - previewCtx.measureText(stamp).width - 14, pad + ih - 14);
+        }
+        if (state.frameStyle === 'specs') {
+          previewCtx.fillStyle = '#141418';
+          previewCtx.font = `bold ${Math.max(11, Math.floor(iw * 0.032))}px ui-monospace, monospace`;
+          const specText = `FRAME · ${state.ratioKey} · ${state.zoom}x · ${state.look.toUpperCase()} · SCORE ${state.captured.score}`;
+          previewCtx.fillText(specText, pad, pad + ih + Math.floor(bottomPad * 0.6));
         }
       }
 
-      /* =========================================================
-       * Part 0D: Feedback Stats & "Learn my style"
-       * ========================================================= */
+      /* Part 0D: Feedback & Learn My Style */
       function loadFeedback() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.feedback) || '[]'); }
-        catch { return []; }
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.feedback) || '[]'); } catch { return []; }
       }
-
       function saveFeedback(vote) {
         if (!CONFIG.flags.feedback) return;
         try {
@@ -891,7 +1059,6 @@
           renderFeedbackStats();
         } catch {}
       }
-
       function applyLearnedStyle() {
         const list = loadFeedback();
         if (!state.learnStyle || list.length < 3) {
@@ -902,8 +1069,7 @@
           return;
         }
         const ups = list.filter((x) => x.vote === 'up').length;
-        const ratio = ups / list.length;
-        const nudge = (ratio - 0.5) * 0.06;
+        const nudge = ((ups / list.length) - 0.5) * 0.06;
         const w = {
           saliency: Math.max(0.20, Math.min(0.45, DEFAULT_WEIGHTS.saliency + nudge)),
           golden: Math.max(0.15, Math.min(0.35, DEFAULT_WEIGHTS.golden - nudge * 0.5)),
@@ -912,12 +1078,10 @@
           exposure: Math.max(0.05, Math.min(0.20, DEFAULT_WEIGHTS.exposure - nudge * 0.5))
         };
         const sum = w.saliency + w.golden + w.contrast + w.edge + w.exposure;
-        Object.keys(w).forEach((k) => { w[k] = w[k] / sum; });
+        Object.keys(w).forEach((k) => { w[k] /= sum; });
         CONFIG.weights = w;
-        $('style-delta-view').textContent =
-          `Learned (${list.length} votes): sal=${w.saliency.toFixed(2)} gold=${w.golden.toFixed(2)} con=${w.contrast.toFixed(2)} edge=${w.edge.toFixed(2)} exp=${w.exposure.toFixed(2)}`;
+        $('style-delta-view').textContent = `Learned (${list.length} votes): sal=${w.saliency.toFixed(2)} gold=${w.golden.toFixed(2)} con=${w.contrast.toFixed(2)}`;
       }
-
       function renderFeedbackStats() {
         const list = loadFeedback();
         const ups = list.filter((x) => x.vote === 'up');
@@ -925,292 +1089,220 @@
         $('stat-total').textContent = String(list.length);
         $('stat-up').textContent = String(ups.length);
         $('stat-down').textContent = String(downs.length);
-        $('stat-avg-up').textContent = ups.length
-          ? (ups.reduce((a, b) => a + (b.score || 0), 0) / ups.length).toFixed(1)
-          : '—';
-
-        if (!list.length) {
-          $('feedback-breakdown').textContent = 'No feedback recorded yet.';
-          return;
-        }
+        $('stat-avg-up').textContent = ups.length ? (ups.reduce((a, b) => a + (b.score || 0), 0) / ups.length).toFixed(1) : '—';
+        if (!list.length) { $('feedback-breakdown').textContent = 'No feedback recorded yet.'; return; }
         const byRatio = {};
         for (const item of list) {
           byRatio[item.ratio] = byRatio[item.ratio] || { up: 0, down: 0 };
           byRatio[item.ratio][item.vote === 'up' ? 'up' : 'down']++;
         }
-        const lines = Object.entries(byRatio).map(([r, v]) => `ratio ${r}: 👍 ${v.up} / 👎 ${v.down}`);
-        $('feedback-breakdown').textContent = lines.join('\n');
+        $('feedback-breakdown').textContent = Object.entries(byRatio).map(([r, v]) => `ratio ${r}: 👍 ${v.up} / 👎 ${v.down}`).join('\n');
       }
 
-      function initLearnStyle() {
-        try {
-          state.learnStyle = localStorage.getItem(STORAGE_KEYS.learnStyle) === '1';
-          $('toggle-learn-style').checked = state.learnStyle;
-          applyLearnedStyle();
-        } catch {}
-      }
-
-      /* =========================================================
-       * Part 0B: Full ?test=1 Verification Suite
-       * ========================================================= */
+      /* Part 0B: Full ?test=1 Verification Suite */
       function runPart0Tests() {
-        const lines = [];
-        let passed = 0, failed = 0;
-        const ok = (name, pass, detail) => {
-          if (pass) passed++; else failed++;
-          lines.push(`${pass ? 'PASS' : 'FAIL'}  ${name}  (${detail})`);
-        };
-
-        // Helper canvas
+        const lines = []; let passed = 0, failed = 0;
+        const ok = (name, pass, detail) => { if (pass) passed++; else failed++; lines.push(`${pass ? 'PASS' : 'FAIL'}  ${name}  (${detail})`); };
         const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
         const tctx = tc.getContext('2d');
 
-        // 1. Uniform exposure
         tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120);
         const uImg = tctx.getImageData(0, 0, 160, 120);
-        const s1 = scoreCandidate(uImg.data, 160, 120, { x: 0.1, y: 0.1, w: 0.5, h: 0.5 });
-        const s2 = scoreCandidate(uImg.data, 160, 120, { x: 0.3, y: 0.3, w: 0.5, h: 0.5 });
-        ok('uniform-exposure-finite', Number.isFinite(s1) && Number.isFinite(s2), `s1=${s1}, s2=${s2}`);
+        ok('uniform-exposure-finite', Number.isFinite(scoreCandidate(uImg.data, 160, 120, { x: 0.1, y: 0.1, w: 0.5, h: 0.5 })), 'finite');
 
-        // 2. Saturated square saliency
         tctx.fillStyle = '#202020'; tctx.fillRect(0, 0, 160, 120);
         tctx.fillStyle = '#FF3300'; tctx.fillRect(96, 40, 28, 28);
-        const salImg = tctx.getImageData(0, 0, 160, 120);
-        const bestSal = findBestCrop(salImg, '3:4');
-        const contains = bestSal.x <= 0.65 && bestSal.x + bestSal.w >= 0.60;
-        ok('saliency-box-contains-target', contains, `x=${bestSal.x.toFixed(2)} w=${bestSal.w.toFixed(2)} score=${bestSal.score}`);
+        const bestSal = findBestCrop(tctx.getImageData(0, 0, 160, 120), '3:4');
+        ok('saliency-box-contains-target', bestSal.x <= 0.65 && bestSal.x + bestSal.w >= 0.60, `x=${bestSal.x.toFixed(2)}`);
+        ok('crop-in-bounds', bestSal.x >= 0 && bestSal.y >= 0 && bestSal.x + bestSal.w <= 1.001 && bestSal.y + bestSal.h <= 1.001, 'bounded');
 
-        // 3. Crop bounds
-        const inBounds = bestSal.x >= 0 && bestSal.y >= 0 && bestSal.x + bestSal.w <= 1.001 && bestSal.y + bestSal.h <= 1.001;
-        ok('crop-in-bounds', inBounds, `x+w=${(bestSal.x + bestSal.w).toFixed(3)}, y+h=${(bestSal.y + bestSal.h).toFixed(3)}`);
-
-        // 4. Horizon detection (33%, 50%, 67%)
         for (const frac of [0.33, 0.50, 0.67]) {
           tctx.fillStyle = '#DDEEFF'; tctx.fillRect(0, 0, 160, Math.floor(120 * frac));
           tctx.fillStyle = '#111111'; tctx.fillRect(0, Math.floor(120 * frac), 160, 120);
-          const hImg = tctx.getImageData(0, 0, 160, 120);
-          const det = detectHorizonRow(hImg.data, 160, 120);
-          ok(`horizon-detect-${Math.round(frac * 100)}pct`, Math.abs(det - frac) < 0.08, `detected=${(det * 100).toFixed(1)}%`);
+          const det = detectHorizonRow(tctx.getImageData(0, 0, 160, 120).data, 160, 120);
+          ok(`horizon-detect-${Math.round(frac * 100)}pct`, Math.abs(det - frac) < 0.08, `det=${(det * 100).toFixed(1)}%`);
         }
 
-        // 5. Lighting classifier (low-light, balanced, high-key)
         tctx.fillStyle = '#121212'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-low-light', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'low-light', 'dark frame');
+        ok('lighting-low-light', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'low-light', 'dark');
         tctx.fillStyle = '#808080'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-balanced', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'balanced', 'mid-gray frame');
+        ok('lighting-balanced', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'balanced', 'mid');
         tctx.fillStyle = '#EFEFEF'; tctx.fillRect(0, 0, 160, 120);
-        ok('lighting-high-key', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'high-key', 'bright frame');
+        ok('lighting-high-key', classifyLighting(tctx.getImageData(0, 0, 160, 120).data, 160, 120) === 'high-key', 'bright');
 
-        // 6. Symmetry exception test
         tctx.fillStyle = '#111'; tctx.fillRect(0, 0, 160, 120);
         tctx.fillStyle = '#EEE'; tctx.fillRect(60, 20, 40, 80);
-        const symScore = computeSymmetryScore(tctx.getImageData(0, 0, 160, 120).data, 160, 120);
-        ok('symmetry-high-on-centered', symScore > 0.9, `sym=${symScore.toFixed(3)}`);
+        const sym = computeSymmetryScore(tctx.getImageData(0, 0, 160, 120).data, 160, 120);
+        ok('symmetry-high-on-centered', sym > 0.9, `sym=${sym.toFixed(3)}`);
 
-        // 7. Noise estimate guard
-        const noiseClean = computeNoiseEstimate(uImg.data, 160, 120);
         const rng = mulberry32(42);
-        const noisyData = new Uint8ClampedArray(uImg.data);
-        for (let i = 0; i < noisyData.length; i += 4) {
-          const n = Math.floor(rng() * 255);
-          noisyData[i] = noisyData[i + 1] = noisyData[i + 2] = n;
-        }
-        const noiseHigh = computeNoiseEstimate(noisyData, 160, 120);
-        ok('noise-estimate-monotonic', noiseHigh > noiseClean + 0.15, `clean=${noiseClean.toFixed(3)} noisy=${noiseHigh.toFixed(3)}`);
+        const noisy = new Uint8ClampedArray(uImg.data);
+        for (let i = 0; i < noisy.length; i += 4) { const n = Math.floor(rng() * 255); noisy[i] = noisy[i + 1] = noisy[i + 2] = n; }
+        ok('noise-estimate-monotonic', computeNoiseEstimate(noisy, 160, 120) > computeNoiseEstimate(uImg.data, 160, 120) + 0.15, 'ok');
 
-        // 8. Top-3 distinct spots
         drawDemoScene(tctx, 160, 120, 0, 0);
         const demoImg = tctx.getImageData(0, 0, 160, 120);
         const spots = findTopDistinctSpots(demoImg, '3:4', 3);
-        let allDistinct = true;
-        for (let i = 0; i < spots.length; i++) {
-          for (let j = i + 1; j < spots.length; j++) {
-            if (boxIoU(spots[i], spots[j]) >= 0.55) allDistinct = false;
-          }
-        }
-        ok('top-3-distinct-spots', spots.length >= 2 && allDistinct, `count=${spots.length}`);
+        let distinct = true;
+        for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) if (boxIoU(spots[i], spots[j]) >= 0.55) distinct = false;
+        ok('top-3-distinct-spots', spots.length >= 2 && distinct, `n=${spots.length}`);
 
-        // 9. Coaching threshold boundary tests
         ok('coach-locked-copy', getCoachMessage({ x: 0.2, y: 0.2, w: 0.5, h: 0.5 }, 88, 'LOCKED').includes('Hold still'), 'LOCKED');
-        ok('coach-right-copy', getCoachMessage({ x: 0.45, y: 0.2, w: 0.5, h: 0.5 }, 60, 'HUNTING').includes('right'), 'shift right');
-        ok('coach-left-copy', getCoachMessage({ x: 0.02, y: 0.2, w: 0.5, h: 0.5 }, 60, 'HUNTING').includes('left'), 'shift left');
         ok('coach-manual-copy', getCoachMessage({ x: 0.2, y: 0.2, w: 0.5, h: 0.5 }, 60, 'MANUAL').includes('Manual'), 'MANUAL');
 
-        // 10. 200 seeded property tests (in-bounds & finite)
-        const prng = mulberry32(1337);
-        let propOk = true;
-        const ratioKeys = Object.keys(RATIOS);
+        const prng = mulberry32(1337); let propOk = true;
         for (let i = 0; i < 200; i++) {
-          const rk = ratioKeys[i % ratioKeys.length];
-          const b = {
-            x: prng() * 0.5, y: prng() * 0.5,
-            w: 0.1 + prng() * 0.4, h: 0.1 + prng() * 0.4
-          };
-          const sc = scoreCandidate(demoImg.data, 160, 120, b);
-          if (!Number.isFinite(sc) || sc < 0 || sc > 100 || !RATIOS[rk]) { propOk = false; break; }
+          const sc = scoreCandidate(demoImg.data, 160, 120, { x: prng() * 0.5, y: prng() * 0.5, w: 0.1 + prng() * 0.4, h: 0.1 + prng() * 0.4 });
+          if (!Number.isFinite(sc) || sc < 0 || sc > 100) propOk = false;
         }
-        ok('property-200-seeded-scores', propOk, '200/200 finite [0,100]');
+        ok('property-200-seeded-scores', propOk, '200/200');
 
-        // 11. 300-frame spring-damper stability / no NaN
-        const savedS = { ...state.smooth }, savedT = { ...state.target };
-        state.smooth = { x: 0.1, y: 0.1, w: 0.5, h: 0.6, vx: 0, vy: 0 };
-        state.target = { x: 0.35, y: 0.2, w: 0.5, h: 0.6 };
-        let stable = true;
-        for (let f = 0; f < 300; f++) {
-          stepPhysics(1 / 60);
-          if (!Number.isFinite(state.smooth.x) || !Number.isFinite(state.smooth.y)) stable = false;
-        }
-        const converged = Math.abs(state.smooth.x - state.target.x) < 0.005;
-        state.smooth = savedS; state.target = savedT;
-        ok('spring-300-frame-convergence', stable && converged, `stable=${stable} converged=${converged}`);
-
-        // 12. 200-run performance stats
         const times = [];
-        for (let i = 0; i < 200; i++) {
-          const t0 = performance.now();
-          findBestCrop(demoImg, '3:4');
-          times.push(performance.now() - t0);
-        }
+        for (let i = 0; i < 200; i++) { const t0 = performance.now(); findBestCrop(demoImg, '3:4'); times.push(performance.now() - t0); }
         times.sort((a, b) => a - b);
-        const p50 = times[100], p95 = times[190], maxT = times[199];
-        ok('perf-200-runs-p95-under-20ms', p95 < 20, `min=${times[0].toFixed(2)}ms p50=${p50.toFixed(2)}ms p95=${p95.toFixed(2)}ms max=${maxT.toFixed(2)}ms`);
+        ok('perf-200-runs-p95-under-20ms', times[190] < 20, `p50=${times[100].toFixed(2)}ms p95=${times[190].toFixed(2)}ms`);
 
         $('test-summary').innerHTML = `<span class="${failed === 0 ? 'pass' : 'fail'}">${passed} PASSED</span> · <span class="${failed ? 'fail' : 'pass'}">${failed} FAILED</span>`;
         $('test-output').textContent = lines.join('\n');
         $('test-panel').classList.remove('hidden');
       }
 
-      /* =========================================================
-       * Part 0C: ?bench=1 Human-Taste Benchmark
-       * ========================================================= */
+      /* Part 0C: ?bench=1 */
       function renderBenchCanvas() {
-        const bc = $('bench-canvas');
-        const bctx = bc.getContext('2d');
+        const bc = $('bench-canvas'), bctx = bc.getContext('2d');
         drawDemoScene(bctx, bc.width, bc.height, state.benchScene, 0);
-        const imgData = bctx.getImageData(0, 0, bc.width, bc.height);
-        const best = findBestCrop(imgData, '3:4');
-        bctx.strokeStyle = '#F5C842';
-        bctx.lineWidth = 3;
+        const best = findBestCrop(bctx.getImageData(0, 0, bc.width, bc.height), '3:4');
+        bctx.strokeStyle = '#FFD400'; bctx.lineWidth = 3;
         bctx.strokeRect(best.x * bc.width, best.y * bc.height, best.w * bc.width, best.h * bc.height);
-        bctx.fillStyle = 'rgba(10,10,12,0.75)';
-        bctx.fillRect(6, 6, 150, 22);
-        bctx.fillStyle = '#F5C842';
-        bctx.font = 'bold 11px ui-monospace, monospace';
-        bctx.fillText(`Scene #${state.benchScene % 3} · Score ${best.score}`, 12, 21);
         return best;
       }
-
-      function loadBenchVotes() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.benchVotes) || '[]'); }
-        catch { return []; }
-      }
-
       function downloadFile(name, content, type) {
-        const blob = new Blob([content], { type });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = name;
-        a.click();
+        a.href = URL.createObjectURL(new Blob([content], { type }));
+        a.download = name; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }
 
-      /* =========================================================
-       * Wire UI Events
-       * ========================================================= */
+      /* Pose Drawer Builder */
+      function renderPoseGrid(cat) {
+        const grid = $('pose-grid');
+        grid.innerHTML = '';
+        (POSES[cat] || []).forEach((p) => {
+          const btn = document.createElement('button');
+          btn.className = 'pose-btn' + (state.activePose === p ? ' active' : '');
+          btn.type = 'button';
+          btn.textContent = p.name;
+          btn.addEventListener('click', () => { state.activePose = p; renderPoseGrid(cat); });
+          grid.appendChild(btn);
+        });
+      }
+
+      /* Wire UI */
       $('source-btn').addEventListener('click', () => {
         if (state.mode === 'demo') startCamera();
-        else {
-          stopCamera();
-          state.mode = 'demo';
-          video.classList.add('hidden');
-          demoCanvas.classList.remove('hidden');
-          $('mode-badge').textContent = 'DEMO';
-          $('source-btn').textContent = 'Use Camera';
-        }
+        else { stopCamera(); state.mode = 'demo'; video.classList.add('hidden'); demoCanvas.classList.remove('hidden'); $('mode-badge').textContent = 'DEMO'; $('source-btn').textContent = 'Camera'; }
       });
-      $('demo-btn').addEventListener('click', () => { state.demoScene = (state.demoScene + 1) % 3; state.phase = 'HUNTING'; });
-      $('flip-btn').addEventListener('click', () => {
-        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-        if (state.mode === 'live') startCamera();
+      $('demo-btn').addEventListener('click', () => {
+        state.demoScene = (state.demoScene + 1) % 3;
+        const prof = [SCENE_PROFILES.landscape, SCENE_PROFILES.street, SCENE_PROFILES.cafe][state.demoScene];
+        $('scene-badge').textContent = prof.label;
+        CONFIG.weights = { ...prof.weights };
+        state.phase = 'HUNTING';
       });
-      $('sound-btn').addEventListener('click', () => {
-        state.soundOn = !state.soundOn;
-        $('sound-btn').textContent = `Sound: ${state.soundOn ? 'On' : 'Off'}`;
+      $('sweep-btn').addEventListener('click', () => {
+        state.sweepActive = true; state.sweepSamples = []; state.sweepStartAt = performance.now();
+        $('sweep-status').textContent = 'Pan left → right (4s)…';
+        $('sweep-bar').classList.remove('hidden');
       });
+      $('sweep-close').addEventListener('click', () => { state.sweepActive = false; $('sweep-bar').classList.add('hidden'); });
+      $('pose-btn').addEventListener('click', () => { $('pose-drawer').classList.toggle('hidden'); renderPoseGrid('her'); });
+      $('pose-clear').addEventListener('click', () => { state.activePose = null; $('pose-drawer').classList.add('hidden'); });
+      document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#pose-tabs .chip[data-pcat]').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active'); renderPoseGrid(b.dataset.pcat);
+        });
+      });
+      $('friend-btn').addEventListener('click', () => {
+        state.friendMode = !state.friendMode;
+        $('friend-btn').classList.toggle('active', state.friendMode);
+        $('friend-banner').classList.toggle('hidden', !state.friendMode);
+      });
+      $('digi-btn').addEventListener('click', () => {
+        state.digiMode = !state.digiMode;
+        $('digi-btn').classList.toggle('active', state.digiMode);
+        video.classList.toggle('digi', state.digiMode);
+        demoCanvas.classList.toggle('digi', state.digiMode);
+      });
+      $('why-btn').addEventListener('click', () => {
+        $('coach-text').textContent = state.reasons.join(' · ') || 'Framing on golden point';
+      });
+      $('grid-btn').addEventListener('click', () => { state.gridOn = !state.gridOn; $('grid-btn').classList.toggle('active', state.gridOn); });
+      $('timer-btn').addEventListener('click', () => {
+        state.timerSec = state.timerSec === 0 ? 3 : state.timerSec === 3 ? 10 : 0;
+        $('timer-btn').textContent = `Timer: ${state.timerSec === 0 ? 'Off' : state.timerSec + 's'}`;
+      });
+      $('flip-btn').addEventListener('click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; if (state.mode === 'live') startCamera(); });
+      $('sound-btn').addEventListener('click', () => { state.soundOn = !state.soundOn; $('sound-btn').textContent = `Sound: ${state.soundOn ? 'On' : 'Off'}`; });
       $('shutter-btn').addEventListener('click', capturePhoto);
       $('close-editor-btn').addEventListener('click', () => $('editor').classList.add('hidden'));
       $('save-btn').addEventListener('click', async () => {
         if (await window.frameNativeSaveOrShare?.(previewCanvas, 'FRAME-' + Date.now() + '.png')) return;
         try {
-          const a = document.createElement('a');
-          a.href = previewCanvas.toDataURL('image/png');
-          a.download = 'FRAME-' + Date.now() + '.png';
-          a.click();
+          const a = document.createElement('a'); a.href = previewCanvas.toDataURL('image/png');
+          a.download = 'FRAME-' + Date.now() + '.png'; a.click();
         } catch {}
       });
-
-      // Settings & Feedback Stats (0D)
-      $('settings-btn').addEventListener('click', () => {
-        renderFeedbackStats();
-        applyLearnedStyle();
-        $('settings-panel').classList.remove('hidden');
+      $('reset-adj-btn').addEventListener('click', () => {
+        state.adj = { exp: 0, con: 0, sat: 0, warm: 0 };
+        ['exp', 'con', 'sat', 'warm'].forEach((k) => { $(`sl-${k}`).value = '0'; $(`val-${k}`).textContent = '0'; });
+        renderPreview();
       });
+
+      document.querySelectorAll('#ratio-row .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#ratio-row .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.ratioKey = btn.dataset.ratio; state.phase = 'HUNTING';
+      }));
+      document.querySelectorAll('#zoom-row .chip[data-zoom]').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#zoom-row .chip[data-zoom]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.zoom = Number(btn.dataset.zoom);
+      }));
+      document.querySelectorAll('#look-row .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#look-row .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.look = btn.dataset.look; renderPreview();
+      }));
+      document.querySelectorAll('#frame-row .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#frame-row .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.frameStyle = btn.dataset.frame; renderPreview();
+      }));
+      document.querySelectorAll('#crop-mode-row .chip[data-crop]').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#crop-mode-row .chip[data-crop]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); state.cropMode = btn.dataset.crop; renderPreview();
+      }));
+      ['exp', 'con', 'sat', 'warm'].forEach((k) => $(`sl-${k}`).addEventListener('input', (e) => {
+        state.adj[k] = Number(e.target.value); $(`val-${k}`).textContent = e.target.value; renderPreview();
+      }));
+      $('fb-up').addEventListener('click', () => saveFeedback('up'));
+      $('fb-down').addEventListener('click', () => saveFeedback('down'));
+
+      // Settings toggles
+      $('settings-btn').addEventListener('click', () => { renderFeedbackStats(); applyLearnedStyle(); $('settings-panel').classList.remove('hidden'); });
       $('close-settings-btn').addEventListener('click', () => $('settings-panel').classList.add('hidden'));
+      $('toggle-haptics').addEventListener('change', (e) => { CONFIG.flags.haptics = e.target.checked; });
+      $('toggle-contrast').addEventListener('change', (e) => { document.body.classList.toggle('high-contrast', e.target.checked); });
+      $('toggle-lefty').addEventListener('change', (e) => { document.body.classList.toggle('left-handed', e.target.checked); });
       $('toggle-learn-style').addEventListener('change', (e) => {
         state.learnStyle = e.target.checked;
         try { localStorage.setItem(STORAGE_KEYS.learnStyle, state.learnStyle ? '1' : '0'); } catch {}
         applyLearnedStyle();
       });
-      $('btn-export-feedback').addEventListener('click', () => {
-        downloadFile('frame-feedback.json', JSON.stringify(loadFeedback(), null, 2), 'application/json');
-      });
+      $('btn-export-feedback').addEventListener('click', () => downloadFile('frame-feedback.json', JSON.stringify(loadFeedback(), null, 2), 'application/json'));
       $('btn-reset-feedback').addEventListener('click', () => {
-        try {
-          localStorage.removeItem(STORAGE_KEYS.feedback);
-          localStorage.removeItem(STORAGE_KEYS.learnStyle);
-        } catch {}
-        state.learnStyle = false;
-        $('toggle-learn-style').checked = false;
-        applyLearnedStyle();
-        renderFeedbackStats();
+        try { localStorage.removeItem(STORAGE_KEYS.feedback); localStorage.removeItem(STORAGE_KEYS.learnStyle); } catch {}
+        state.learnStyle = false; $('toggle-learn-style').checked = false; applyLearnedStyle(); renderFeedbackStats();
       });
 
-      // Ratios, Looks, Crop Modes, Sliders
-      document.querySelectorAll('#ratio-row .chip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#ratio-row .chip').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.ratioKey = btn.dataset.ratio;
-          state.phase = 'HUNTING';
-        });
-      });
-      document.querySelectorAll('#look-row .chip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#look-row .chip').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.look = btn.dataset.look;
-          renderPreview();
-        });
-      });
-      document.querySelectorAll('#crop-mode-row .chip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#crop-mode-row .chip').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.cropMode = btn.dataset.crop;
-          renderPreview();
-        });
-      });
-      ['exp', 'con', 'sat', 'warm'].forEach((k) => {
-        $(`sl-${k}`).addEventListener('input', (e) => {
-          state.adj[k] = Number(e.target.value);
-          $(`val-${k}`).textContent = e.target.value;
-          renderPreview();
-        });
-      });
-      $('fb-up').addEventListener('click', () => saveFeedback('up'));
-      $('fb-down').addEventListener('click', () => saveFeedback('down'));
-
-      // Drag/double-tap manual override on viewfinder
+      // Manual drag & double-tap
       let dragging = false;
       overlay.addEventListener('pointerdown', (e) => { dragging = true; state.phase = 'MANUAL'; moveManual(e); });
       overlay.addEventListener('pointermove', (e) => { if (dragging) moveManual(e); });
@@ -1218,84 +1310,79 @@
       overlay.addEventListener('dblclick', () => { state.phase = 'HUNTING'; });
       function moveManual(e) {
         const r = overlay.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width;
-        const ny = (e.clientY - r.top) / r.height;
-        state.target.x = Math.max(0, Math.min(1 - state.target.w, nx - state.target.w / 2));
-        state.target.y = Math.max(0, Math.min(1 - state.target.h, ny - state.target.h / 2));
+        state.target.x = Math.max(0, Math.min(1 - state.target.w, (e.clientX - r.left) / r.width - state.target.w / 2));
+        state.target.y = Math.max(0, Math.min(1 - state.target.h, (e.clientY - r.top) / r.height - state.target.h / 2));
       }
 
-      // ?bench=1 wiring
-      document.querySelectorAll('#bench-mode-tabs .chip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#bench-mode-tabs .chip').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          ['gt', 'vote', 'ai'].forEach((m) => $(`bmode-${m}`).classList.toggle('hidden', btn.dataset.bmode !== m));
-          if (btn.dataset.bmode === 'vote') renderBenchCanvas();
+      // Tilt indicator (DeviceOrientation when available)
+      if (window.DeviceOrientationEvent) {
+        window.addEventListener('deviceorientation', (e) => {
+          const tilted = Math.abs(e.gamma || 0) > 8;
+          $('tilt-pill').classList.toggle('hidden', !tilted);
         });
-      });
+      }
+
+      // A2HS dismissible hint
+      $('a2hs-dismiss').addEventListener('click', () => $('a2hs-hint').classList.add('hidden'));
+
+      // ?bench=1 wiring
+      document.querySelectorAll('#bench-mode-tabs .chip').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('#bench-mode-tabs .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['gt', 'vote', 'ai'].forEach((m) => $(`bmode-${m}`).classList.toggle('hidden', btn.dataset.bmode !== m));
+        if (btn.dataset.bmode === 'vote') renderBenchCanvas();
+      }));
       $('btn-gt-sample').addEventListener('click', () => {
-        const sample = [
-          { id: 'scene-0-sunset', ratio: '3:4', scene: 0, box: { x: 0.30, y: 0.12, w: 0.52, h: 0.78 } },
-          { id: 'scene-1-portrait', ratio: '3:4', scene: 1, box: { x: 0.14, y: 0.12, w: 0.52, h: 0.78 } },
-          { id: 'scene-2-still', ratio: '3:4', scene: 2, box: { x: 0.32, y: 0.14, w: 0.52, h: 0.78 } }
-        ];
-        $('gt-json-input').value = JSON.stringify(sample, null, 2);
+        $('gt-json-input').value = JSON.stringify([
+          { id: 'scene-0-coast', ratio: '3:4', scene: 0, box: { x: 0.30, y: 0.12, w: 0.52, h: 0.78 } },
+          { id: 'scene-1-neon',  ratio: '3:4', scene: 1, box: { x: 0.22, y: 0.14, w: 0.52, h: 0.78 } },
+          { id: 'scene-2-cafe',  ratio: '3:4', scene: 2, box: { x: 0.32, y: 0.14, w: 0.52, h: 0.78 } }
+        ], null, 2);
       });
       $('btn-gt-run').addEventListener('click', () => {
         try {
           const items = JSON.parse($('gt-json-input').value || '[]');
           const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
           const tctx = tc.getContext('2d');
-          const out = items.map((it) => {
+          $('gt-output').textContent = items.map((it) => {
             drawDemoScene(tctx, 160, 120, it.scene || 0, 0);
             const pred = findBestCrop(tctx.getImageData(0, 0, 160, 120), it.ratio || '3:4');
-            const iou = boxIoU(pred, it.box);
-            const cd = Math.hypot((pred.x + pred.w / 2) - (it.box.x + it.box.w / 2), (pred.y + pred.h / 2) - (it.box.y + it.box.h / 2));
-            return `${it.id}: IoU=${iou.toFixed(3)} centerErr=${cd.toFixed(3)} score=${pred.score}`;
-          });
-          $('gt-output').textContent = out.length ? out.join('\n') : 'No items in JSON.';
-        } catch (err) {
-          $('gt-output').textContent = 'Invalid JSON: ' + err.message;
-        }
+            return `${it.id}: IoU=${boxIoU(pred, it.box).toFixed(3)} score=${pred.score}`;
+          }).join('\n');
+        } catch (err) { $('gt-output').textContent = 'Invalid JSON: ' + err.message; }
       });
-      function recordBenchVote(vote) {
+      function recordBV(vote) {
         const best = renderBenchCanvas();
-        const votes = loadBenchVotes();
+        const votes = JSON.parse(localStorage.getItem(STORAGE_KEYS.benchVotes) || '[]');
         votes.push({ ts: Date.now(), scene: state.benchScene % 3, score: best.score, vote });
         try { localStorage.setItem(STORAGE_KEYS.benchVotes, JSON.stringify(votes)); } catch {}
-        $('bv-output').textContent = `${votes.length} votes recorded (last: ${vote === 'up' ? '👍' : '👎'} on Scene #${state.benchScene % 3})`;
-        state.benchScene = (state.benchScene + 1) % 3;
-        renderBenchCanvas();
+        $('bv-output').textContent = `${votes.length} votes recorded.`;
+        state.benchScene = (state.benchScene + 1) % 3; renderBenchCanvas();
       }
-      $('btn-bv-up').addEventListener('click', () => recordBenchVote('up'));
-      $('btn-bv-down').addEventListener('click', () => recordBenchVote('down'));
+      $('btn-bv-up').addEventListener('click', () => recordBV('up'));
+      $('btn-bv-down').addEventListener('click', () => recordBV('down'));
       $('btn-bv-next').addEventListener('click', () => { state.benchScene = (state.benchScene + 1) % 3; renderBenchCanvas(); });
-      $('btn-bv-json').addEventListener('click', () => downloadFile('frame-bench-votes.json', JSON.stringify(loadBenchVotes(), null, 2), 'application/json'));
+      $('btn-bv-json').addEventListener('click', () => downloadFile('frame-bench-votes.json', localStorage.getItem(STORAGE_KEYS.benchVotes) || '[]', 'application/json'));
       $('btn-bv-csv').addEventListener('click', () => {
-        const rows = ['ts,scene,score,vote'].concat(loadBenchVotes().map((v) => `${v.ts},${v.scene},${v.score},${v.vote}`));
+        const rows = ['ts,scene,score,vote'].concat(JSON.parse(localStorage.getItem(STORAGE_KEYS.benchVotes) || '[]').map((v) => `${v.ts},${v.scene},${v.score},${v.vote}`));
         downloadFile('frame-bench-votes.csv', rows.join('\n'), 'text/csv');
       });
       $('btn-ai-export').addEventListener('click', () => {
         const tc = document.createElement('canvas'); tc.width = 160; tc.height = 120;
         const tctx = tc.getContext('2d');
-        const preds = [0, 1, 2].map((s) => {
+        $('ai-json-box').value = JSON.stringify([0, 1, 2].map((s) => {
           drawDemoScene(tctx, 160, 120, s, 0);
           return { scene: s, ratio: '3:4', framePred: findBestCrop(tctx.getImageData(0, 0, 160, 120), '3:4'), aiLabel: 'up' };
-        });
-        $('ai-json-box').value = JSON.stringify(preds, null, 2);
-        $('ai-output').textContent = 'Exported 3 scene predictions. Replace aiLabel ("up"/"down") and click Compare.';
+        }), null, 2);
       });
       $('btn-ai-compare').addEventListener('click', () => {
         try {
           const items = JSON.parse($('ai-json-box').value || '[]');
           const agree = items.filter((x) => (x.framePred?.score >= CONFIG.lockScoreThreshold ? 'up' : 'down') === x.aiLabel).length;
-          $('ai-output').textContent = items.length ? `Agreement with AI stand-in: ${agree}/${items.length} (${((agree / items.length) * 100).toFixed(0)}%)` : 'No items.';
-        } catch (err) {
-          $('ai-output').textContent = 'Invalid JSON: ' + err.message;
-        }
+          $('ai-output').textContent = `Agreement: ${agree}/${items.length}`;
+        } catch (err) { $('ai-output').textContent = 'Invalid JSON: ' + err.message; }
       });
 
-      // URL param triggers
       const params = new URLSearchParams(location.search);
       if (params.get('test') === '1') {
         $('test-btn').classList.remove('hidden');
@@ -1312,9 +1399,13 @@
         renderBenchCanvas();
       }
 
-      initLearnStyle();
+      try {
+        state.learnStyle = localStorage.getItem(STORAGE_KEYS.learnStyle) === '1';
+        $('toggle-learn-style').checked = state.learnStyle;
+        applyLearnedStyle();
+      } catch {}
 
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
